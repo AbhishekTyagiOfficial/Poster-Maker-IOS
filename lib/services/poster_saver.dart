@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
-import 'package:cross_file/cross_file.dart';
 import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -58,23 +57,18 @@ class SharePlusLauncher implements ShareSheetLauncher {
     required String filename,
     required String mimeType,
   }) async {
-    try {
-      final safeName = filename.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
-      final tmpDir = await getTemporaryDirectory();
-      final tmpFile = File('${tmpDir.path}${Platform.pathSeparator}$safeName');
-      await tmpFile.writeAsBytes(bytes, flush: true);
+    final tmpDir = await getTemporaryDirectory();
+    final tmpFile = File('${tmpDir.path}${Platform.pathSeparator}$filename');
+    await tmpFile.writeAsBytes(bytes, flush: true);
 
-      final result = await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(tmpFile.path, mimeType: mimeType)],
-          fileNameOverrides: [safeName],
-          sharePositionOrigin: shareOriginProvider?.call(),
-        ),
-      );
-      return result.status == ShareResultStatus.success;
-    } catch (_) {
-      return false;
-    }
+    final result = await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(tmpFile.path, mimeType: mimeType)],
+        fileNameOverrides: [filename],
+        sharePositionOrigin: shareOriginProvider?.call(),
+      ),
+    );
+    return result.status == ShareResultStatus.success;
   }
 }
 
@@ -91,6 +85,27 @@ class PosterSaver {
 
   final GalleryWriter _gallery;
   final ShareSheetLauncher _share;
+
+  static String _sanitizeFilename(String filename) {
+    final cleaned = filename.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+    if (cleaned.isEmpty || RegExp(r'^\.+$').hasMatch(cleaned)) {
+      return 'Squad_Poster.png';
+    }
+    return cleaned;
+  }
+
+  Future<String> _shareFallback(
+    Uint8List bytes,
+    String safeName,
+    String mimeType,
+  ) async {
+    final shared = await _share.shareImageBytes(
+      bytes,
+      filename: safeName,
+      mimeType: mimeType,
+    );
+    return shared ? 'shared' : 'permission';
+  }
 
   Future<String> saveBase64Poster({
     required String base64Data,
@@ -110,26 +125,30 @@ class PosterSaver {
       return 'error';
     }
 
+    final safeName = _sanitizeFilename(filename);
+
     try {
       var permitted = await _gallery.hasPermission();
       if (!permitted) {
         permitted = await _gallery.requestPermission();
       }
       if (permitted) {
-        await _gallery.putImageBytes(
-          bytes,
-          album: albumName,
-          name: filename,
-        );
-        return 'ok';
+        try {
+          await _gallery.putImageBytes(
+            bytes,
+            album: albumName,
+            name: safeName,
+          );
+          return 'ok';
+        } on GalException catch (e) {
+          if (e.type == GalExceptionType.permissionDenied) {
+            return await _shareFallback(bytes, safeName, mimeType);
+          }
+          return 'error';
+        }
       }
 
-      final shared = await _share.shareImageBytes(
-        bytes,
-        filename: filename,
-        mimeType: mimeType,
-      );
-      return shared ? 'shared' : 'permission';
+      return await _shareFallback(bytes, safeName, mimeType);
     } catch (_) {
       return 'error';
     }

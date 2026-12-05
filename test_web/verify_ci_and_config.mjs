@@ -49,6 +49,11 @@ assert.ok(
   'bootstrap.sh must set distinct Android applicationId',
 );
 assert.ok(bootstrap.includes('flutter_launcher_icons'), 'bootstrap.sh must run flutter_launcher_icons');
+assert.ok(
+  bootstrap.indexOf('flutter pub get') < bootstrap.indexOf('platform :ios'),
+  'bootstrap.sh must run flutter pub get before patching Podfile',
+);
+assert.ok(bootstrap.includes('minSdk'), 'bootstrap.sh must ensure Android minSdk 24');
 
 // 5. GitHub Actions workflow
 const workflowPath = path.join(root, '.github', 'workflows', 'build-ios-ipa.yml');
@@ -59,13 +64,18 @@ assert.ok(workflow.includes('subosito/flutter-action@v2'), 'Workflow must setup 
 assert.ok(workflow.includes('scripts/bootstrap.sh'), 'Workflow must run scripts/bootstrap.sh');
 assert.ok(workflow.includes('flutter analyze'), 'Workflow must run flutter analyze');
 assert.ok(workflow.includes('flutter test'), 'Workflow must run flutter test');
+assert.ok(workflow.includes('node test_web/bridge_test.mjs'), 'Workflow must run web bridge tests');
 assert.ok(workflow.includes('flutter build ios --release --no-codesign'), 'Workflow must build unsigned iOS app');
+assert.ok(workflow.includes('cp -a'), 'Workflow must preserve symlinks with cp -a');
+assert.ok(workflow.includes('zip -ry'), 'Workflow must preserve symlinks with zip -ry');
 assert.ok(workflow.includes('SquadPoster-unsigned.ipa'), 'Workflow must package SquadPoster-unsigned.ipa');
 
 // 6. Codemagic & README
 const codemagicPath = path.join(root, 'codemagic.yaml');
 assert.ok(fs.existsSync(codemagicPath), `Missing ${codemagicPath}`);
-assert.ok(fs.readFileSync(codemagicPath, 'utf8').includes('SquadPoster-unsigned.ipa'));
+const codemagic = fs.readFileSync(codemagicPath, 'utf8');
+assert.ok(codemagic.includes('SquadPoster-unsigned.ipa'));
+assert.ok(codemagic.includes('cp -a') && codemagic.includes('zip -ry'));
 
 const readmePath = path.join(root, 'README.md');
 assert.ok(fs.existsSync(readmePath), `Missing ${readmePath}`);

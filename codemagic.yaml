@@ -12,13 +12,16 @@ workflows:
           bash scripts/bootstrap.sh
       - name: Analyze & test
         script: |
+          node test_web/verify_assets.mjs
+          node test_web/bridge_test.mjs
+          node test_web/verify_ci_and_config.mjs
           flutter analyze
           flutter test
       - name: Build unsigned iOS IPA
         script: |
           flutter build ios --release --no-codesign
           mkdir -p build/ipa/Payload
-          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
-          cd build/ipa && zip -r SquadPoster-unsigned.ipa Payload
+          cp -a build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa && zip -ry SquadPoster-unsigned.ipa Payload
     artifacts:
       - build/ipa/SquadPoster-unsigned.ipa

@@ -1,19 +1,19 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gal/gal.dart';
 import 'package:squad_poster_flutter/services/poster_saver.dart';
 
 class _FakeGalleryWriter implements GalleryWriter {
   _FakeGalleryWriter({
     this.hasPerm = true,
     this.requestResult = true,
-    this.throwOnPut = false,
+    this.throwOnPut,
   });
 
   bool hasPerm;
   bool requestResult;
-  bool throwOnPut;
+  Object? throwOnPut;
   Uint8List? savedBytes;
   String? savedAlbum;
   String? savedName;
@@ -34,8 +34,8 @@ class _FakeGalleryWriter implements GalleryWriter {
     required String album,
     required String name,
   }) async {
-    if (throwOnPut) {
-      throw Exception('disk full');
+    if (throwOnPut != null) {
+      throw throwOnPut!;
     }
     savedBytes = bytes;
     savedAlbum = album;
@@ -44,9 +44,10 @@ class _FakeGalleryWriter implements GalleryWriter {
 }
 
 class _FakeShareLauncher implements ShareSheetLauncher {
-  _FakeShareLauncher({this.result = true});
+  _FakeShareLauncher({this.result = true, this.throwOnShare = false});
 
   bool result;
+  bool throwOnShare;
   int calls = 0;
   Uint8List? sharedBytes;
   String? sharedFilename;
@@ -59,6 +60,9 @@ class _FakeShareLauncher implements ShareSheetLauncher {
     required String mimeType,
   }) async {
     calls++;
+    if (throwOnShare) {
+      throw Exception('share failed');
+    }
     sharedBytes = bytes;
     sharedFilename = filename;
     sharedMimeType = mimeType;
@@ -162,8 +166,11 @@ void main() {
       expect(share.calls, equals(1));
     });
 
-    test('returns error when gallery write throws', () async {
-      final gallery = _FakeGalleryWriter(hasPerm: true, throwOnPut: true);
+    test('returns error when gallery write throws unexpected exception', () async {
+      final gallery = _FakeGalleryWriter(
+        hasPerm: true,
+        throwOnPut: Exception('disk full'),
+      );
       final share = _FakeShareLauncher();
       final saver = PosterSaver(galleryWriter: gallery, shareLauncher: share);
 
@@ -174,6 +181,62 @@ void main() {
       );
 
       expect(result, equals('error'));
+    });
+
+    test('falls back to share sheet when GalException permissionDenied thrown', () async {
+      final gallery = _FakeGalleryWriter(
+        hasPerm: true,
+        throwOnPut: const GalException(
+          type: GalExceptionType.permissionDenied,
+          error: 'denied',
+          stackTrace: StackTrace.empty,
+        ),
+      );
+      final share = _FakeShareLauncher(result: true);
+      final saver = PosterSaver(galleryWriter: gallery, shareLauncher: share);
+
+      final result = await saver.saveBase64Poster(
+        base64Data: sampleB64,
+        filename: 'Team_Squad.png',
+        mimeType: 'image/png',
+      );
+
+      expect(result, equals('shared'));
+      expect(share.calls, equals(1));
+    });
+
+    test('returns error when share sheet throws unexpected error', () async {
+      final gallery = _FakeGalleryWriter(hasPerm: false, requestResult: false);
+      final share = _FakeShareLauncher(throwOnShare: true);
+      final saver = PosterSaver(galleryWriter: gallery, shareLauncher: share);
+
+      final result = await saver.saveBase64Poster(
+        base64Data: sampleB64,
+        filename: 'Team_Squad.png',
+        mimeType: 'image/png',
+      );
+
+      expect(result, equals('error'));
+    });
+
+    test('sanitizes unsafe filenames uniformly across gallery and share', () async {
+      final gallery = _FakeGalleryWriter(hasPerm: true);
+      final share = _FakeShareLauncher();
+      final saver = PosterSaver(galleryWriter: gallery, shareLauncher: share);
+
+      await saver.saveBase64Poster(
+        base64Data: sampleB64,
+        filename: '..',
+        mimeType: 'image/png',
+      );
+      expect(gallery.savedName, equals('Squad_Poster.png'));
+
+      await saver.saveBase64Poster(
+        base64Data: sampleB64,
+        filename: '../My Team?.jpg',
+        mimeType: 'image/jpeg',
+      );
+      expect(gallery.savedName, equals('___My_Team_.jpg'));
     });
   });
 }

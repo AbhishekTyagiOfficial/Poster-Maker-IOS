@@ -4,16 +4,17 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
 /// Persists serialized Squad Poster state JSON in the app's documents folder
-/// using atomic write-then-rename semantics.
+/// using serialized writes and atomic write-then-rename semantics.
 class StateStorage {
   StateStorage({Future<Directory> Function()? directoryProvider})
       : _directoryProvider =
             directoryProvider ?? getApplicationDocumentsDirectory;
 
   static const String _fileName = 'squadposter_state.json';
-  static const String _tmpName = 'squadposter_state.json.tmp';
 
   final Future<Directory> Function() _directoryProvider;
+  Future<void> _writeTail = Future<void>.value();
+  int _writeSeq = 0;
 
   Future<String?> loadStateJson() async {
     try {
@@ -36,15 +37,24 @@ class StateStorage {
     }
   }
 
-  Future<bool> saveStateJson(String payload) async {
+  Future<bool> saveStateJson(String payload) {
+    final next = _writeTail.then((_) => _writeAtomically(payload));
+    _writeTail = next.then((_) {}, onError: (_) {});
+    return next;
+  }
+
+  Future<bool> _writeAtomically(String payload) async {
     File? tmpFile;
     try {
       final dir = await _directoryProvider();
       if (!await dir.exists()) {
         await dir.create(recursive: true);
       }
+      final seq = _writeSeq++;
       final targetPath = '${dir.path}${Platform.pathSeparator}$_fileName';
-      tmpFile = File('${dir.path}${Platform.pathSeparator}$_tmpName');
+      tmpFile = File(
+        '${dir.path}${Platform.pathSeparator}squadposter_state.json.$seq.tmp',
+      );
       await tmpFile.writeAsString(payload, flush: true);
       await tmpFile.rename(targetPath);
       return true;

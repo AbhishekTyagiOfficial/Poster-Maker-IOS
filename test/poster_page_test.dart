@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +34,11 @@ class _StubShareLauncher implements ShareSheetLauncher {
     required String mimeType,
   }) async =>
       true;
+}
+
+class _FailingStateStorage extends StateStorage {
+  @override
+  Future<bool> saveStateJson(String payload) async => false;
 }
 
 void main() {
@@ -102,6 +106,30 @@ void main() {
       );
       expect(scripts.last, contains('"b4"'));
       expect(scripts.last, contains('Test XI'));
+    });
+
+    test('ignores malformed non-JSON messages without throwing', () async {
+      final scripts = <String>[];
+      await handler.handleSaverMessage('not-json', (s) async => scripts.add(s));
+      await handler.handleStorageMessage('not-json', (s) async => scripts.add(s));
+      expect(scripts, isEmpty);
+    });
+
+    test('resolves FlutterStorage error when saveStateJson fails', () async {
+      final failingHandler = PosterBridgeHandler(
+        posterSaver: PosterSaver(
+          galleryWriter: _StubGalleryWriter(),
+          shareLauncher: _StubShareLauncher(),
+        ),
+        stateStorage: _FailingStateStorage(),
+      );
+      final scripts = <String>[];
+      await failingHandler.handleStorageMessage(
+        '{"id":"b5","action":"save","payload":"{}"}',
+        (s) async => scripts.add(s),
+      );
+      expect(scripts.single, contains('"b5"'));
+      expect(scripts.single, contains('"error"'));
     });
   });
 

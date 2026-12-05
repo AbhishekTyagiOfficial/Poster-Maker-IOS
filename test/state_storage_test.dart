@@ -54,5 +54,25 @@ void main() {
       expect(await storage.saveStateJson('{"team":"Second"}'), isTrue);
       expect(await storage.loadStateJson(), equals('{"team":"Second"}'));
     });
+
+    test('concurrent saveStateJson calls serialize cleanly without tmp leftovers', () async {
+      final results = await Future.wait(
+        List.generate(
+          5,
+          (i) => storage.saveStateJson('{"team":"Team_$i","pad":"${'X' * 50000}"}'),
+        ),
+      );
+
+      expect(results, everyElement(isTrue));
+      final loaded = await storage.loadStateJson();
+      expect(loaded, isNotNull);
+      expect(loaded, contains('"team":"Team_'));
+
+      final leftovers = tempDir
+          .listSync()
+          .where((e) => e.path.endsWith('.tmp'))
+          .toList();
+      expect(leftovers, isEmpty);
+    });
   });
 }

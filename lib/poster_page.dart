@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:squad_poster_flutter/bridge/bridge_messages.dart';
@@ -145,7 +144,7 @@ class _PosterHomePageState extends State<PosterHomePage> {
   Rect? _sharePositionOrigin() {
     if (!mounted) return null;
     final box = context.findRenderObject() as RenderBox?;
-    if (box == null || !box.hasSize) return null;
+    if (box == null || !box.hasSize || box.size.isEmpty) return null;
     return box.localToGlobal(Offset.zero) & box.size;
   }
 
@@ -175,6 +174,7 @@ class _PosterHomePageState extends State<PosterHomePage> {
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageFinished: (_) => _markReady(),
+          onWebResourceError: (_) => _markReady(),
         ),
       );
 

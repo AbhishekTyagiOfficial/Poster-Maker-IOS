@@ -23,6 +23,12 @@ jobs:
           chmod +x scripts/bootstrap.sh
           bash scripts/bootstrap.sh
 
+      - name: Run web asset and JS bridge tests
+        run: |
+          node test_web/verify_assets.mjs
+          node test_web/bridge_test.mjs
+          node test_web/verify_ci_and_config.mjs
+
       - name: Analyze Dart code
         run: flutter analyze
 
@@ -35,9 +41,9 @@ jobs:
       - name: Package Payload into SquadPoster-unsigned.ipa
         run: |
           mkdir -p build/ipa/Payload
-          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cp -a build/ios/iphoneos/Runner.app build/ipa/Payload/
           cd build/ipa
-          zip -r SquadPoster-unsigned.ipa Payload
+          zip -ry SquadPoster-unsigned.ipa Payload
 
       - name: Upload SquadPoster-unsigned.ipa artifact
         uses: actions/upload-artifact@v4
