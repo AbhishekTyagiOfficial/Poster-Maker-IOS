@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -188,7 +187,7 @@ void main() {
     test('falls back to share sheet when GalException permissionDenied thrown', () async {
       final gallery = _FakeGalleryWriter(
         hasPerm: true,
-        throwOnPut: const GalException(
+        throwOnPut: GalException(
           type: GalExceptionType.permissionDenied,
           platformException: PlatformException(
             code: 'ACCESS_DENIED',
