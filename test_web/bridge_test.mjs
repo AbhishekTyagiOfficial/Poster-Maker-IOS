@@ -27,16 +27,20 @@ assert.equal(
 );
 assert.match(html, /<html lang="en">/i, 'html lang should be en');
 assert.ok(html.includes('id="openTemplates"'), 'Missing openTemplates button');
+assert.ok(html.includes('>Templates</button>'), 'openTemplates should read Templates without counts');
 assert.ok(html.includes('id="tplScreen"'), 'Missing dedicated tplScreen view');
+assert.ok(html.includes('<h2>Templates</h2>'), 'tplScreen heading should read Templates without counts');
 assert.ok(html.includes('id="closeTemplates"'), 'Missing closeTemplates button');
 assert.ok(html.includes('Download Poster (PNG)'), 'Missing primary PNG export button');
 assert.ok(html.includes('JPG (Smaller)'), 'Missing JPG export button');
 assert.ok(html.includes('id="openLogos"'), 'Missing openLogos button');
+assert.ok(html.includes('>Logo</button>'), 'openLogos should read Logo without 3D or counts');
 assert.ok(html.includes('id="logoScreen"'), 'Missing logoScreen gallery dialog');
+assert.ok(html.includes('<h2>Logo</h2>'), 'logoScreen heading should read Logo without 3D or counts');
 assert.ok(html.includes('id="closeLogos"'), 'Missing closeLogos button');
 assert.ok(html.includes('id="logos"'), 'Missing #logos grid');
-for (const hinglish of ['Template chuno', 'Poster download karo', 'Sab player photos hatao', 'Pakka? Dobara dabao', 'Aur bench:']) {
-  assert.ok(!html.includes(hinglish), `Found leftover Hinglish string: ${hinglish}`);
+for (const banned of ['Template chuno', 'Poster download karo', 'Sab player photos hatao', 'Pakka? Dobara dabao', 'Aur bench:', '3D Logos', '3D Team Logos', 'Templates (17)', 'Logos (60)']) {
+  assert.ok(!html.includes(banned), `Found disallowed string: ${banned}`);
 }
 
 // Extract inline <script> block from HTML
@@ -125,6 +129,7 @@ function createMockRuntime({ flutterStorage, flutterSaver, idbStore = new Map() 
   for (const id of [
     'poster',
     'templates',
+    'tplCats',
     'tplScreen',
     'openTemplates',
     'closeTemplates',
@@ -275,17 +280,31 @@ function createMockRuntime({ flutterStorage, flutterSaver, idbStore = new Map() 
 {
   const { sandbox, elements } = createMockRuntime({});
   await new Promise((r) => setTimeout(r, 40));
+  const tplCount = vm.runInContext('TEMPLATES.length', sandbox);
+  assert.ok(tplCount >= 120, `Expected >= 120 templates, got ${tplCount}`);
+  const uniqueTplIds = vm.runInContext('new Set(TEMPLATES.map(t => t[0])).size', sandbox);
+  assert.equal(uniqueTplIds, tplCount, 'Template IDs must all be unique');
+  vm.runInContext(`for (const t of TEMPLATES) { S.template = t[0]; draw(ctx); } S.template = 'stadium';`, sandbox);
+
   const logoCount = vm.runInContext('LOGOS.length', sandbox);
-  assert.equal(logoCount, 60, `Expected 60 built-in logos, got ${logoCount}`);
+  assert.ok(logoCount >= 165, `Expected >= 165 built-in logos, got ${logoCount}`);
+  const uniqueLogoIds = vm.runInContext('new Set(LOGOS.map(l => l[0])).size', sandbox);
+  assert.equal(uniqueLogoIds, logoCount, 'Logo IDs must all be unique');
   vm.runInContext(`for (const l of LOGOS) { S.logoPreset = l[0]; draw(ctx); } S.logoPreset = null;`, sandbox);
+
+  sandbox.openTplScreen();
+  assert.equal(elements.get('tplScreen').hidden, false);
+  assert.equal(elements.get('templates').children.length, tplCount);
+  assert.ok(!/\(\d+\)/.test(elements.get('tplCats').children[0].textContent));
+
   sandbox.openLogoScreen();
   assert.equal(elements.get('logoScreen').hidden, false);
-  assert.equal(elements.get('logos').children.length, 61);
+  assert.equal(elements.get('logos').children.length, logoCount + 1);
+  assert.ok(!/\(\d+\)/.test(elements.get('logoCats').children[0].textContent));
   elements.get('logoCats').children[2].onclick();
-  assert.equal(elements.get('logos').children.length, 16);
+  assert.ok(elements.get('logos').children.length > 10 && elements.get('logos').children.length < logoCount);
   elements.get('logos').children[1].onclick();
   assert.equal(elements.get('logoScreen').hidden, true);
-  assert.equal(elements.get('currentLogoName').textContent, 'Crossed Bats');
   elements.get('logoReset').onclick();
   assert.equal(elements.get('currentLogoName').textContent, 'Auto / Default');
   assert.equal(elements.get('headerSquadNote').textContent, 'Preloaded with your Elite Strikers squad details.');

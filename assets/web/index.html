@@ -109,7 +109,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--o
   <label>Right line 1<input type="text" id="r1"></label>
   <label>Right line 2 (accent last word)<input type="text" id="r2"></label>
   <label>Color theme<select id="color"><option value="blue">Blue</option><option value="red">Red</option><option value="green">Green</option><option value="gold">Gold</option><option value="purple">Purple</option></select></label>
-  <label>Team logo (<span id="currentLogoName">Auto / Default</span>)<button type="button" id="openLogosForm">Browse 3D Logos (60)</button></label>
+  <label>Team logo (<span id="currentLogoName">Auto / Default</span>)<button type="button" id="openLogosForm">Choose Logo</button></label>
   <label>Custom logo upload<span class="pick">Choose file<input type="file" id="logoFile" accept="image/*"></span></label>
   <label>&nbsp;<button type="button" id="logoReset">Reset to Auto logo</button></label>
  </div></details>
@@ -119,8 +119,8 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--o
  <div class="tpl-bar">
   <div class="tpl-meta"><span>Selected Template</span><strong id="currentTplName">Stadium</strong></div>
   <div class="tpl-btns">
-   <button type="button" id="openTemplates">Templates (17)</button>
-   <button type="button" id="openLogos">3D Logos (60)</button>
+   <button type="button" id="openTemplates">Templates</button>
+   <button type="button" id="openLogos">Logo</button>
   </div>
  </div>
  <canvas id="poster" width="1170" height="1280" aria-label="Poster preview"></canvas>
@@ -133,20 +133,21 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--o
 <div id="tplScreen" hidden role="dialog" aria-modal="true" aria-label="Choose a template">
  <div class="tpl-screen-inner">
   <div class="tpl-head">
-   <h2>Templates (17)</h2>
+   <h2>Templates</h2>
    <button type="button" id="closeTemplates">Close</button>
   </div>
+  <div class="logo-cats" id="tplCats" role="group" aria-label="Filter templates by category"></div>
   <div id="templates" role="group" aria-label="Choose a template"></div>
  </div>
 </div>
-<div id="logoScreen" hidden role="dialog" aria-modal="true" aria-label="Choose a 3D team logo">
+<div id="logoScreen" hidden role="dialog" aria-modal="true" aria-label="Choose a team logo">
  <div class="tpl-screen-inner">
   <div class="tpl-head">
-   <h2>3D Team Logos (60)</h2>
+   <h2>Logo</h2>
    <button type="button" id="closeLogos">Close</button>
   </div>
   <div class="logo-cats" id="logoCats" role="group" aria-label="Filter logos by category"></div>
-  <div id="logos" role="group" aria-label="Choose a 3D team logo"></div>
+  <div id="logos" role="group" aria-label="Choose a team logo"></div>
  </div>
 </div>
 <script>
@@ -286,7 +287,117 @@ const LOGOS=[
  ['pegasus-wing','Sky Pegasus','Power','wings','pegasus',['#8b5cf6','#1e1b4b','#fde68a'],'gold'],
  ['solar-eclipse','Solar Eclipse','Power','starframe','eclipse',['#f97316','#09090b','#fef08a'],'gold'],
  ['atomic-surge','Power Surge','Power','ring','atom',['#14b8a6','#042f2e','#facc15'],'chrome'],
- ['titan-hammer','Titan Hammer','Power','armor','hammer',['#6366f1','#0f172a','#e2e8f0'],'chrome']
+ ['titan-hammer','Titan Hammer','Power','armor','hammer',['#6366f1','#0f172a','#e2e8f0'],'chrome'],
+ ['saber-tiger','Saber Fang','Animals','armor','saber',['#f59e0b','#1c0f02','#fde68a'],'gold'],
+ ['apex-rhino','Iron Rhino','Animals','doubleHex','rhino',['#64748b','#0f172a','#e2e8f0'],'chrome'],
+ ['silverback-king','Silverback','Animals','hex','silverback',['#3b82f6','#0f172a','#dbeafe'],'chrome'],
+ ['wolverine-claw','Wolverine','Animals','diamond','wolverine',['#eab308','#18181b','#fef08a'],'gold'],
+ ['honey-badger','Fearless Badger','Animals','shield','badger',['#22c55e','#052e16','#bbf7d0'],'chrome'],
+ ['snow-leopard','Snow Leopard','Animals','oval','lynx',['#38bdf8','#082f49','#e0f2fe'],'chrome'],
+ ['komodo-drake','Komodo Drake','Animals','pentagon','komodo',['#10b981','#022c22','#fde68a'],'gold'],
+ ['orca-strike','Orca Strike','Animals','ring','orca',['#0ea5e9','#090d16','#f8fafc'],'chrome'],
+ ['shark-razor','Razor Shark','Animals','banner','sharkfin',['#0284c7','#082f49','#bae6fd'],'chrome'],
+ ['harpy-talon','Harpy Eagle','Animals','wings','harpy',['#d97706','#1c1917','#fef3c7'],'gold'],
+ ['condor-soar','Andes Condor','Animals','crest','condor',['#f43f5e','#1f0710','#fecdd3'],'gold'],
+ ['scarab-gold','Solar Scarab','Animals','sunburst','scarab',['#eab308','#1a1204','#fef08a'],'gold'],
+ ['hornet-sting','Cyber Hornet','Animals','hex','hornet',['#facc15','#09090b','#fef08a'],'gold'],
+ ['bison-charge','Rage Bison','Animals','armor','bison',['#b91c1c','#1c0505','#fed7aa'],'gold'],
+ ['mammoth-tusk','Tusk Mammoth','Animals','doubleHex','mammoth',['#a855f7','#1e1b4b','#e9d5ff'],'chrome'],
+ ['jackal-night','Night Jackal','Animals','diamond','jackal',['#6366f1','#090d16','#c7d2fe'],'chrome'],
+ ['crimson-stallion','War Stallion','Animals','crest','stallion',['#ef4444','#1a0505','#fde68a'],'gold'],
+ ['viper-emerald','Emerald Viper','Animals','oval','cobra2',['#10b981','#022c22','#6ee7b7'],'chrome'],
+ ['willow-blades','Willow Masters','Cricket','shield','willow',['#f59e0b','#1c1003','#fef3c7'],'gold'],
+ ['stump-shatter','Stump Breaker','Cricket','armor','stumpblast',['#ef4444','#180608','#fecaca'],'gold'],
+ ['sixer-launch','Maximum Six','Cricket','sunburst','sixer',['#eab308','#0f172a','#fef08a'],'gold'],
+ ['heli-sweep','Helicopter Shot','Cricket','ring','helishot',['#3b82f6','#071530','#fde68a'],'gold'],
+ ['hattrick-trio','Hat-Trick Club','Cricket','crest','hattrick',['#22c55e','#052e16','#dcfce7'],'chrome'],
+ ['yorker-blaster','Fiery Yorker','Cricket','diamond','yorker',['#f97316','#180802','#fed7aa'],'gold'],
+ ['keeper-vault','Glove Vault','Cricket','oval','gloves',['#0ea5e9','#082f49','#e0f2fe'],'chrome'],
+ ['iron-helmet','Match Helmet','Cricket','doubleHex','helmet3d',['#64748b','#0f172a','#f1f5f9'],'chrome'],
+ ['willow-crown','Willow Crown','Cricket','crownFrame','trophybat',['#eab308','#1a1204','#fef9c3'],'gold'],
+ ['center-crease','Center Crease','Cricket','banner','crease',['#16a34a','#052e16','#fde68a'],'gold'],
+ ['bouncer-heat','Pace Bouncer','Cricket','hex','bouncer',['#dc2626','#1c0505','#fecaca'],'chrome'],
+ ['swing-seam','Swing & Seam','Cricket','ring','seam',['#8b5cf6','#1e1b4b','#ddd6fe'],'chrome'],
+ ['cover-elegance','Cover Drive','Cricket','pentagon','coverdrive',['#2563eb','#091534','#dbeafe'],'gold'],
+ ['powerplay-surge','Powerplay X','Cricket','starframe','powerplay',['#f43f5e','#1f050d','#fecdd3'],'gold'],
+ ['death-overs','Death Overs','Cricket','cog','deathover',['#14b8a6','#042f2e','#ccfbf1'],'chrome'],
+ ['grand-innings','Grand Innings','Cricket','laurel','innings',['#d97706','#1c1104','#fde68a'],'gold'],
+ ['skipper-bat','Captain Willow','Cricket','crest','captainbat',['#4f46e5','#0f172a','#fde68a'],'gold'],
+ ['pitch-monarch','Pitch Monarch','Cricket','shield','pitchking',['#059669','#022c22','#fef08a'],'gold'],
+ ['sovereign-gold','Sovereign Seal','Royal','sunburst','sovereign',['#eab308','#1a1204','#fef08a'],'gold'],
+ ['imperial-orb','Imperial Orb','Royal','crownFrame','orb',['#7c3aed','#1a0b2e','#fde68a'],'gold'],
+ ['maharaja-crest','Maharaja Crest','Royal','crest','maharaja',['#dc2626','#1c0505','#fde68a'],'gold'],
+ ['regent-scepter','Royal Scepter','Royal','banner','scepter',['#2563eb','#091534','#fef08a'],'gold'],
+ ['spartan-plume','Spartan Plume','Royal','armor','spartan',['#b91c1c','#180606','#fed7aa'],'gold'],
+ ['shogun-kabuto','Shogun Kabuto','Royal','doubleHex','kabuto',['#ef4444','#0f172a','#fde68a'],'gold'],
+ ['valkyrie-helm','Valkyrie Wing','Royal','wings','valkyrie',['#38bdf8','#082f49','#f8fafc'],'chrome'],
+ ['templar-honor','Templar Shield','Royal','shield','templar',['#e11d48','#1f060c','#f8fafc'],'chrome'],
+ ['pharaoh-gold','Pharaoh Gold','Royal','pentagon','pharaoh',['#f59e0b','#170e02','#fde68a'],'gold'],
+ ['fleur-dynasty','Fleur Dynasty','Royal','oval','fleur',['#3b82f6','#091534','#dbeafe'],'chrome'],
+ ['grand-medallion','Grand Medallion','Royal','ring','medallion',['#eab308','#1a1204','#fef08a'],'gold'],
+ ['dynasty-gate','Dynasty Gate','Royal','hex','dynasty',['#9333ea','#1a0826','#fde68a'],'gold'],
+ ['diadem-emerald','Emerald Diadem','Royal','diamond','diadem',['#10b981','#022c22','#d1fae5'],'gold'],
+ ['chancellor-seal','High Seal','Royal','cog','chancellor',['#6366f1','#0f172a','#e0e7ff'],'chrome'],
+ ['royal-tiara','Victor Tiara','Royal','crownFrame','tiara',['#ec4899','#240615','#fbcfe8'],'gold'],
+ ['herald-emblem','Court Herald','Royal','crest','herald',['#d97706','#1c1003','#fef3c7'],'gold'],
+ ['laurel-triumph','Laurel Star','Royal','laurel','laurelstar',['#22c55e','#052e16','#fde68a'],'gold'],
+ ['regent-arch','Regent Arch','Royal','banner','regent',['#0284c7','#082f49','#fde68a'],'gold'],
+ ['katana-cross','Twin Katanas','Weapons','diamond','katana',['#ef4444','#140505','#f8fafc'],'chrome'],
+ ['battle-axe-pro','War Axe','Weapons','armor','axe',['#f97316','#1a0902','#fde68a'],'gold'],
+ ['poseidon-trident','Sea Trident','Weapons','hex','trident',['#0ea5e9','#062033','#bae6fd'],'chrome'],
+ ['iron-halberd','Steel Halberd','Weapons','shield','halberd',['#64748b','#0f172a','#e2e8f0'],'chrome'],
+ ['highland-claymore','Claymore','Weapons','banner','claymore',['#3b82f6','#0a1530','#dbeafe'],'chrome'],
+ ['desert-scimitar','Scimitar Dual','Weapons','oval','scimitar',['#eab308','#1a1204','#fef08a'],'gold'],
+ ['shadow-kunai','Shadow Kunai','Weapons','pentagon','kunai',['#8b5cf6','#150b29','#e9d5ff'],'chrome'],
+ ['spiked-mace','Heavy Mace','Weapons','cog','mace',['#dc2626','#1c0505','#fecaca'],'gold'],
+ ['thor-warhammer','Mjolnir Force','Weapons','doubleHex','warhammer',['#2563eb','#091534','#bfdbfe'],'chrome'],
+ ['bronze-spear','Bronze Spear','Weapons','ring','spear',['#d97706','#1c1003','#fde68a'],'gold'],
+ ['hunter-longbow','Hunter Bow','Weapons','crest','bow',['#16a34a','#052e16','#bbf7d0'],'gold'],
+ ['steel-crossbow','Steel Crossbow','Weapons','hex','crossbow',['#14b8a6','#042f2e','#ccfbf1'],'chrome'],
+ ['iron-gauntlet','Iron Gauntlet','Weapons','armor','gauntlet',['#f59e0b','#180f02','#fde68a'],'gold'],
+ ['knight-lance','Joust Lance','Weapons','banner','lance',['#6366f1','#0f172a','#fde68a'],'gold'],
+ ['twin-daggers','Viper Daggers','Weapons','diamond','daggers',['#e11d48','#1c040a','#fecdd3'],'chrome'],
+ ['chain-flail','Crusher Flail','Weapons','starframe','flail',['#7c3aed','#1a0b2e','#ddd6fe'],'chrome'],
+ ['aegis-buckler','Aegis Buckler','Weapons','ring','buckler',['#0284c7','#082f49','#fde68a'],'gold'],
+ ['sun-glaive','Solar Glaive','Weapons','sunburst','glaive',['#f97316','#180802','#fef08a'],'gold'],
+ ['nova-core-3d','Nova Core','Power','sunburst','nova',['#f97316','#160702','#fef08a'],'gold'],
+ ['pulsar-ray-3d','Pulsar Ray','Power','starframe','pulsar',['#06b6d4','#04222b','#cffafe'],'chrome'],
+ ['apex-reactor','Apex Reactor','Power','cog','reactor',['#3b82f6','#08142b','#dbeafe'],'chrome'],
+ ['plasma-bolt-3d','Plasma Bolt','Power','hex','plasma',['#8b5cf6','#15092b','#e9d5ff'],'chrome'],
+ ['seismic-wave','Seismic Force','Power','doubleHex','seismic',['#eab308','#181203','#fef08a'],'gold'],
+ ['cyclone-eye','Cyclone Eye','Power','ring','cyclone',['#0ea5e9','#072133','#e0f2fe'],'chrome'],
+ ['inferno-core','Inferno Core','Power','armor','inferno',['#ef4444','#1c0505','#fed7aa'],'gold'],
+ ['glacier-fang','Glacier Fang','Power','diamond','glacier',['#38bdf8','#082f49','#f8fafc'],'chrome'],
+ ['magma-fist','Magma Strike','Power','pentagon','magma',['#dc2626','#1c0505','#fde68a'],'gold'],
+ ['nitro-spark','Nitro Spark','Power','crest','nitro',['#22c55e','#052e16','#bbf7d0'],'chrome'],
+ ['kinetic-arc','Kinetic Arc','Power','oval','kinetic',['#a855f7','#1a0b2e','#f3e8ff'],'chrome'],
+ ['sonic-boom','Sonic Boom','Power','wings','sonic',['#ec4899','#240615','#fbcfe8'],'chrome'],
+ ['hyper-vortex','Hyper Vortex','Power','ring','vortex',['#14b8a6','#042f2e','#ccfbf1'],'chrome'],
+ ['quantum-orb','Quantum Orb','Power','hex','quantum',['#6366f1','#0f172a','#e0e7ff'],'chrome'],
+ ['cobalt-strike','Cobalt Strike','Power','shield','cobalt',['#2563eb','#091534','#dbeafe'],'chrome'],
+ ['zenith-beam','Zenith Beam','Power','banner','zenith',['#f59e0b','#1a1002','#fef3c7'],'gold'],
+ ['omega-surge','Omega Surge','Power','crownFrame','omega',['#e11d48','#1f050c','#fde68a'],'gold'],
+ ['chrono-disc','Chrono Disc','Power','cog','chrono',['#64748b','#0f172a','#fde68a'],'gold'],
+ ['mono-a','Alpha A','Monograms','shield','mono:A',['#ef4444','#1a0505','#fde68a'],'gold'],
+ ['mono-b','Blaze B','Monograms','hex','mono:B',['#2563eb','#08142b','#dbeafe'],'chrome'],
+ ['mono-c','Champion C','Monograms','crest','mono:C',['#eab308','#1a1204','#fef08a'],'gold'],
+ ['mono-d','Dynamo D','Monograms','armor','mono:D',['#10b981','#022c22','#d1fae5'],'chrome'],
+ ['mono-e','Elite E','Monograms','diamond','mono:E',['#f59e0b','#1c1002','#fef3c7'],'gold'],
+ ['mono-f','Falcon F','Monograms','pentagon','mono:F',['#0ea5e9','#082f49','#e0f2fe'],'chrome'],
+ ['mono-g','Gold G','Monograms','sunburst','mono:G',['#eab308','#1a1204','#fef9c3'],'gold'],
+ ['mono-h','Hero H','Monograms','doubleHex','mono:H',['#dc2626','#1c0505','#fecaca'],'chrome'],
+ ['mono-k','Knight K','Monograms','crownFrame','mono:K',['#7c3aed','#19092b','#fde68a'],'gold'],
+ ['mono-m','Master M','Monograms','banner','mono:M',['#0284c7','#082f49','#bae6fd'],'chrome'],
+ ['mono-p','Power P','Monograms','oval','mono:P',['#f97316','#1a0902','#fed7aa'],'gold'],
+ ['mono-r','Royal R','Monograms','crest','mono:R',['#e11d48','#1f050c','#fde68a'],'gold'],
+ ['mono-s','Strikers S','Monograms','shield','mono:S',['#3b82f6','#091534','#fde68a'],'gold'],
+ ['mono-t','Titans T','Monograms','cog','mono:T',['#14b8a6','#042f2e','#ccfbf1'],'chrome'],
+ ['mono-v','Victory V','Monograms','wings','mono:V',['#9333ea','#1a0826','#e9d5ff'],'chrome'],
+ ['mono-x','Extreme X','Monograms','starframe','mono:X',['#ef4444','#09090b','#fef08a'],'gold'],
+ ['mono-team-crest','Team Crest','Monograms','crest','mono-team-crest',['#2563eb','#08142b','#fde68a'],'gold'],
+ ['mono-team-hex','Team Hex','Monograms','hex','mono-team-hex',['#10b981','#022c22','#d1fae5'],'chrome'],
+ ['mono-team-gold','Team Royal','Monograms','crownFrame','mono-team-gold',['#eab308','#1a1204','#fef08a'],'gold'],
+ ['mono-team-neon','Team Neon','Monograms','starframe','mono-team-neon',['#ec4899','#18061a','#67e8f9'],'chrome']
 ];
 function shadeHex(hex,amt){const n=parseInt(hex.slice(1),16),cl=v=>Math.max(0,Math.min(255,v));return'#'+[cl((n>>16)+amt),cl(((n>>8)&255)+amt),cl((n&255)+amt)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function metalGrad(g,y0,y1,rim){const q=g.createLinearGradient(0,y0,0,y1);
@@ -309,6 +420,12 @@ function crestTrace(g,type,s=1){const p=pts=>poly(g,pts.map(([x,y])=>[x*s,y*s]))
  if(type==='armor'){p([[-74,-86],[74,-86],[94,-46],[80,48],[0,96],[-80,48],[-94,-46]]);return}
  if(type==='starframe'){const pts=[];for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,rad=(i%2?74:95)*s;pts.push([Math.cos(a)*rad,Math.sin(a)*rad])}poly(g,pts);return}
  if(type==='crest'||type==='crownFrame'){p([[-86,-66],[-46,-88],[0,-72],[46,-88],[86,-66],[92,-12],[74,56],[0,96],[-74,56],[-92,-12]]);return}
+ if(type==='oval'){const pts=[];for(let i=0;i<28;i++){const a=i*Math.PI*2/28;pts.push([Math.cos(a)*78*s,Math.sin(a)*95*s])}poly(g,pts);return}
+ if(type==='pentagon'){p([[0,-95],[90,-26],[56,88],[-56,88],[-90,-26]]);return}
+ if(type==='cog'){const pts=[];for(let i=0;i<24;i++){const a=i*Math.PI/12-Math.PI/2,rad=(Math.floor(i/2)%2?94:78)*s;pts.push([Math.cos(a)*rad,Math.sin(a)*rad])}poly(g,pts);return}
+ if(type==='sunburst'){const pts=[];for(let i=0;i<24;i++){const a=i*Math.PI/12-Math.PI/2,rad=(i%2?70:96)*s;pts.push([Math.cos(a)*rad,Math.sin(a)*rad])}poly(g,pts);return}
+ if(type==='doubleHex'){p([[-60,-90],[60,-90],[96,-30],[96,30],[60,90],[-60,90],[-96,30],[-96,-30]]);return}
+ if(type==='banner'){p([[-88,-84],[88,-84],[88,34],[0,98],[-88,34]]);return}
  p([[-86,-72],[0,-90],[86,-72],[90,-8],[72,56],[0,96],[-72,56],[-90,-8]])}
 function drawWings3D(g,pal,rim){for(const d of[-1,1]){g.save();g.scale(d,1);
  const wingTrace=()=>poly(g,[[48,-52],[132,-76],[112,-34],[126,-20],[96,10],[108,24],[66,46],[46,16]]);
@@ -424,7 +541,68 @@ function drawEmblem3D(g,m,pal,rim,team){const [c1,c2,c3]=pal,hi=c3||'#fff',rimC=
  if(m==='meteor'){emblemPath3D(g,()=>poly(g,[[-52,-46],[-18,-30],[6,-54],[22,-18],[56,-12],[18,22],[4,52],[-26,22],[-54,4],[-24,-14]]),hi,c1,'#fff',6);sphere3D(g,12,12,18,'gold');return}
  if(m==='wave'){emblemPath3D(g,()=>poly(g,[[-48,26],[-36,-22],[6,-48],[38,-28],[12,-14],[46,10],[54,40],[-48,40]]),hi,c1,'#fff',6);return}
  if(m==='shuriken'){emblemPath3D(g,()=>poly(g,[[0,-58],[14,-14],[58,0],[14,14],[0,58],[-14,14],[-58,0],[-14,-14]]),rimC,'#334155','#fff',6);sphere3D(g,0,0,11,'gold');return}
- if(m==='pegasus'){mir(()=>{emblemPath3D(g,()=>poly(g,[[10,20],[22,-46],[62,-40],[50,-16],[62,0],[34,24],[12,26]]),hi,c1,'#fff',5)});star3D(g,0,-12,18,8,'gold');return}}
+ if(m==='pegasus'){mir(()=>{emblemPath3D(g,()=>poly(g,[[10,20],[22,-46],[62,-40],[50,-16],[62,0],[34,24],[12,26]]),hi,c1,'#fff',5)});star3D(g,0,-12,18,8,'gold');return}
+ drawEmblem3DExtra(g,m,c1,hi,rimC,mir)}
+function teamMonoCode(){const w=(typeof S!=='undefined'&&S.team?S.team:'ES').trim().split(/\s+/).filter(Boolean);return(w.length>=2?w.map(x=>x[0]).join(''):w[0]||'ES').slice(0,3).toUpperCase()}
+function mono3D(g,txt,hi,c1,rimC,accent){
+ if(accent==='crest'){emblemPath3D(g,()=>poly(g,[[-48,-48],[48,-48],[54,18],[0,58],[-54,18]]),hi+'22',c1,rimC,5)}
+ g.save();g.textAlign='center';g.textBaseline='middle';
+ g.font=`900 ${txt.length>2?56:txt.length>1?68:92}px PA,sans-serif`;
+ for(let d=7;d>=1;d--){g.fillStyle=d>4?'#020617':'#1e293b';g.fillText(txt,d*.8,d*1.3+2)}
+ const gr=g.createLinearGradient(0,-42,0,46);gr.addColorStop(0,'#ffffff');gr.addColorStop(.45,hi);gr.addColorStop(1,c1);
+ g.lineJoin='round';g.lineWidth=4;g.strokeStyle=rimC;g.strokeText(txt,0,2);g.fillStyle=gr;g.fillText(txt,0,2);g.restore();
+ if(accent==='gold')star3D(g,0,-46,12,5,'gold');if(accent==='neon')sphere3D(g,0,-48,7,'chrome')}
+function drawEmblem3DExtra(g,m,c1,hi,rimC,mir){
+ const ep=(pts,t=hi,b=c1,s='#ffffff',d=6)=>emblemPath3D(g,()=>poly(g,pts),t,b,s,d);
+ if(m&&m.startsWith('mono:')){mono3D(g,m.slice(5),hi,c1,rimC,'gold');return}
+ if(m==='mono-team-crest'){mono3D(g,teamMonoCode(),hi,c1,rimC,'crest');return}
+ if(m==='mono-team-hex'){mono3D(g,teamMonoCode(),hi,c1,rimC,'neon');return}
+ if(m==='mono-team-gold'){mono3D(g,teamMonoCode(),hi,c1,rimC,'gold');return}
+ if(m==='mono-team-neon'){mono3D(g,teamMonoCode(),'#67e8f9',c1,'#f472b6','neon');return}
+ /* Animals */
+ if(m==='saber'){ep([[-38,-48],[-18,-36],[18,-36],[38,-48],[44,10],[22,42],[-22,42],[-44,10]],hi,c1,rimC,7);mir(()=>ep([[16,24],[30,24],[24,62]],'#ffffff','#cbd5e1','#94a3b8',4));mir(()=>sphere3D(g,18,-10,6,'gold'));return}
+ if(m==='rhino'){ep([[-46,24],[-32,-18],[0,-36],[38,-22],[52,18],[24,44],[-34,44]],c1,'#1e293b',rimC,7);ep([[28,-12],[54,-58],[48,-4]],'#ffffff',hi,'#fff',5);sphere3D(g,10,-4,6,'gold');return}
+ if(m==='silverback'){ep([[-42,-44],[42,-44],[52,8],[28,48],[-28,48],[-52,8]],hi,c1,rimC,7);ep([[-28,-16],[28,-16],[34,26],[0,42],[-34,26]],'#94a3b8','#334155','#fff',4);mir(()=>sphere3D(g,18,-14,6,'gold'));return}
+ if(m==='wolverine'){ep([[-34,-44],[34,-44],[48,14],[0,46],[-48,14]],hi,c1,rimC,6);mir(()=>ep([[14,-30],[48,-54],[36,-6]],'#facc15',c1,'#fff',4));mir(()=>ep([[12,18],[44,18],[22,42]],'#fff','#cbd5e1','#fff',3));return}
+ if(m==='badger'){ep([[-40,-42],[40,-42],[44,16],[0,52],[-44,16]],'#f8fafc','#1e293b',rimC,6);mir(()=>ep([[10,-38],[34,-38],[28,32],[8,24]],'#0f172a',c1,'#fff',4));mir(()=>sphere3D(g,18,-6,6,'gold'));return}
+ if(m==='lynx'){mir(()=>ep([[8,-30],[44,-60],[48,-8],[20,38],[6,38]],hi,c1,'#fff',5));mir(()=>sphere3D(g,18,-8,6,'gold'));return}
+ if(m==='komodo'){ep([[-42,10],[-22,-42],[28,-38],[54,-6],[30,28],[-18,44]],hi,c1,rimC,7);ep([[-10,-12],[44,-14],[22,8]],'#fef08a','#ea580c','#fff',4);return}
+ if(m==='orca'){ep([[-50,24],[-18,-48],[46,-16],[36,34],[-28,44]],'#1e293b','#020617','#ffffff',7);ep([[10,-10],[32,-18],[24,6]],'#ffffff','#e2e8f0','#fff',3);return}
+ if(m==='sharkfin'){ep([[-24,48],[10,-58],[38,-20],[22,48]],hi,c1,'#ffffff',7);ep([[-52,32],[54,32],[46,48],[-46,48]],'#e2e8f0',c1,'#fff',4);return}
+ if(m==='harpy'||m==='condor'){mir(()=>ep([[6,-10],[56,-46],[46,-12],[60,8],[24,36],[8,22]],hi,c1,'#fff',5));ep([[-14,-44],[14,-44],[8,16],[0,46],[-8,16]],'#fef08a','#b45309','#fff',6);return}
+ if(m==='scarab'){mir(()=>ep([[8,-22],[52,-34],[48,26],[8,42]],hi,c1,rimC,5));ep([[0,-46],[20,-20],[20,26],[0,48],[-20,26],[-20,-20]],'#fde047',c1,'#fff',6);sphere3D(g,0,-38,9,'gold');return}
+ if(m==='hornet'){mir(()=>ep([[10,-32],[58,-48],[44,-4],[10,8]],'#f8fafc','#38bdf8','#fff',4));ep([[-16,-28],[16,-28],[24,10],[0,54],[-24,10]],'#fde047','#18181b','#fff',6);return}
+ if(m==='bison'||m==='mammoth'){ep([[-38,-34],[38,-34],[42,24],[0,52],[-42,24]],hi,c1,rimC,6);mir(()=>ep([[24,-22],[58,-54],[48,6],[26,-4]],'#fff','#cbd5e1',rimC,5));mir(()=>sphere3D(g,16,-4,6,'gold'));return}
+ if(m==='jackal'||m==='stallion'||m==='cobra2'){mir(()=>ep([[6,-48],[44,-24],[42,24],[12,48],[4,22]],hi,c1,'#fff',5));star3D(g,0,-10,16,7,'gold');return}
+ /* Cricket */
+ if(m==='willow'||m==='trophybat'){ep([[-12,-54],[12,-54],[16,28],[-16,28]],'#fef3c7','#d97706','#fff',6);ep([[-5,-54],[5,-54],[5,-18],[-5,-18]],'#1e293b','#0f172a','#fff',3);sphere3D(g,0,40,14,'crimson');return}
+ if(m==='stumpblast'||m==='crease'){for(const dx of[-26,0,26])ep([[dx-5,-44],[dx+5,-44],[dx+5,44],[dx-5,44]],'#fef3c7','#d97706','#fff',4);ep([[-32,-48],[-4,-56],[-4,-44],[-32,-40]],'#fde047','#b45309','#fff',3);sphere3D(g,26,-16,13,'crimson');return}
+ if(m==='sixer'||m==='powerplay'||m==='helishot'){ep([[-54,30],[-14,-18],[44,-44],[10,10],[-38,44]],'#fde047',c1,'#fff',5);star3D(g,26,-26,20,9,'gold');sphere3D(g,-24,22,12,'crimson');return}
+ if(m==='hattrick'){sphere3D(g,-24,18,14,'crimson');sphere3D(g,24,18,14,'crimson');sphere3D(g,0,-20,16,'gold');return}
+ if(m==='yorker'||m==='bouncer'){ep([[-38,40],[4,-48],[44,40]],'#fb923c','#dc2626','#fef08a',6);sphere3D(g,0,10,16,'crimson');return}
+ if(m==='gloves'){mir(()=>ep([[6,-38],[46,-28],[48,28],[8,40]],'#f8fafc',c1,'#fff',5));sphere3D(g,0,-4,15,'crimson');return}
+ if(m==='helmet3d'){ep([[-40,-10],[0,-50],[40,-10],[38,34],[-38,34]],hi,c1,'#fff',6);ep([[-28,4],[28,4],[22,42],[-22,42]],'#94a3b8','#334155','#fff',4);return}
+ if(m==='seam'||m==='coverdrive'||m==='deathover'||m==='innings'||m==='captainbat'||m==='pitchking'){mir(()=>ep([[10,-46],[46,-18],[22,44],[6,44]],hi,c1,'#fff',5));sphere3D(g,0,0,16,'crimson');star3D(g,0,-36,12,5,'gold');return}
+ /* Royal */
+ if(m==='sovereign'||m==='maharaja'||m==='tiara'||m==='diadem'){ep([[-48,24],[-44,-34],[-18,-6],[0,-48],[18,-6],[44,-34],[48,24]],'#fef08a','#ca8a04','#fff',6);sphere3D(g,0,-48,9,'crimson');mir(()=>sphere3D(g,36,-32,7,'gold'));return}
+ if(m==='orb'||m==='medallion'){sphere3D(g,0,8,28,'gold');ep([[-6,-48],[6,-48],[6,-16],[-6,-16]],'#fff','#fde047','#fff',4);ep([[-20,-36],[20,-36],[20,-24],[-20,-24]],'#fff','#fde047','#fff',4);return}
+ if(m==='scepter'||m==='herald'){ep([[-8,-52],[8,-52],[10,50],[-10,50]],'#fef08a',c1,'#fff',5);star3D(g,0,-42,20,8,'gold');return}
+ if(m==='spartan'||m==='kabuto'){ep([[-42,-16],[0,-54],[42,-16],[36,38],[14,44],[10,4],[-10,4],[-14,44],[-36,38]],hi,c1,rimC,7);ep([[-10,-58],[10,-58],[22,-22],[-22,-22]],'#ef4444','#991b1b','#fff',4);return}
+ if(m==='valkyrie'||m==='laurelstar'){mir(()=>ep([[10,20],[52,-44],[58,-6],[30,32],[8,24]],'#f8fafc',c1,'#fff',5));star3D(g,0,-6,20,9,'gold');return}
+ if(m==='templar'){ep([[-12,-50],[12,-50],[12,-12],[50,-12],[50,12],[12,12],[12,50],[-12,50],[-12,12],[-50,12],[-50,-12],[-12,-12]],hi,c1,'#fff',6);return}
+ if(m==='pharaoh'||m==='fleur'||m==='dynasty'||m==='chancellor'||m==='regent'){ep([[-38,-46],[38,-46],[52,18],[0,52],[-52,18]],'#fde047',c1,'#fff',6);star3D(g,0,-4,22,9,'gold');return}
+ /* Weapons */
+ if(m==='katana'||m==='claymore'||m==='daggers'){ep([[-44,-44],[-32,-48],[44,32],[32,44]],'#f8fafc','#64748b','#fff',5);ep([[32,-48],[44,-44],[-32,44],[-44,32]],'#f8fafc','#94a3b8','#fff',5);sphere3D(g,0,0,10,'gold');return}
+ if(m==='axe'){ep([[-7,-52],[7,-52],[7,54],[-7,54]],'#d97706','#78350f','#fff',5);mir(()=>ep([[6,-38],[52,-50],[46,10],[6,-4]],'#f8fafc',c1,'#fff',5));return}
+ if(m==='trident'){ep([[-6,-58],[6,-58],[6,54],[-6,54]],'#bae6fd',c1,'#fff',5);mir(()=>ep([[24,-46],[38,-46],[38,0],[6,10],[6,-4],[24,-10]],'#e0f2fe',c1,'#fff',5));return}
+ if(m==='warhammer'||m==='mace'){ep([[-8,-12],[8,-12],[8,56],[-8,56]],'#cbd5e1','#475569','#fff',4);ep([[-46,-46],[46,-46],[46,-10],[-46,-10]],hi,c1,'#fff',7);return}
+ if(m==='halberd'||m==='scimitar'||m==='kunai'||m==='spear'||m==='lance'||m==='glaive'){ep([[0,-58],[22,-14],[8,52],[-8,52],[-22,-14]],'#f8fafc',c1,'#fff',6);sphere3D(g,0,-4,10,'gold');return}
+ if(m==='bow'||m==='crossbow'||m==='gauntlet'||m==='flail'||m==='buckler'){mir(()=>ep([[4,-46],[48,-24],[44,24],[4,46],[22,0]],hi,c1,'#fff',5));ep([[-6,-54],[6,-54],[6,54],[-6,54]],'#fef08a','#b45309','#fff',4);return}
+ /* Power & fallback */
+ if(m==='nova'||m==='pulsar'||m==='sunburst'||m==='zenith'){star3D(g,0,0,46,16,'gold');sphere3D(g,0,0,16,'chrome');return}
+ if(m==='reactor'||m==='quantum'||m==='chrono'||m==='cyclone'||m==='vortex'){ep([[0,-50],[44,-24],[44,24],[0,50],[-44,24],[-44,-24]],hi,c1,'#fff',6);sphere3D(g,0,0,18,'gold');return}
+ if(m==='plasma'||m==='nitro'||m==='seismic'||m==='kinetic'||m==='sonic'){ep([[12,-54],[-28,6],[4,6],[-12,54],[32,-6],[-2,-6]],'#fef08a',c1,'#fff',6);return}
+ ep([[-38,-38],[38,-38],[46,10],[0,50],[-46,10]],hi,c1,'#fff',6);star3D(g,0,0,22,9,'gold')}
 function crownShape(g,x,y,s,rim){g.save();g.translate(x,y);g.scale(s,s);
  emblemPath3D(g,()=>poly(g,[[-46,24],[-54,-20],[-24,0],[0,-36],[24,0],[54,-20],[46,24]]),rim==='gold'?'#fef08a':'#ffffff',rim==='gold'?'#b45309':'#475569','#fff',4);
  g.fillStyle='#ef4444';for(const px of[-26,0,26]){g.beginPath();g.arc(px,8,4.5,0,7);g.fill()}g.restore()}
@@ -475,12 +653,150 @@ function slogan(g,a,b,cx,y){const o={fam:'PM',max:300,rot:-.09,skew:-.12,shadow:
  brush(g,cx-110,y+86,230,11,C[0],Math.round(cx),5)}
 
 /* ---------- extra templates ---------- */
-const TEMPLATES=[
- ['stadium','Stadium','blue'],['gold','Royal Gold','gold'],['sheet','Team Sheet','blue'],['neon','Neon Hex','purple'],['hero','Captain Hero','blue'],
- ['broadcast','TV Broadcast','blue'],['fire','Fire & Ember','red'],['retro','Retro Gazette','gold'],['comic','Comic Pop','red'],
- ['turf','Emerald Turf','green'],['cyber','Cyber HUD','purple'],['sunset','Sunset Dusk','gold'],['frost','Ice & Frost','blue'],
- ['tricolor','India Pride','blue'],['luxury','Minimal Noir','gold'],['split','Captain Split','red'],['trophy','Cup Final','gold']
+const T_PALS={
+ navyGold:{bg0:'#07122c',bg1:'#0f2557',ac:'#fbbf24',ac2:'#fde68a',ink:'#ffffff',sub:'#cbd5e1',card:'#0b193c',light:0},
+ midnightCyan:{bg0:'#04091a',bg1:'#0c1e3e',ac:'#06b6d4',ac2:'#67e8f9',ink:'#ffffff',sub:'#bae6fd',card:'#08152e',light:0},
+ crimsonDark:{bg0:'#1a0408',bg1:'#450a14',ac:'#f43f5e',ac2:'#fda4af',ink:'#ffffff',sub:'#fecdd3',card:'#27070d',light:0},
+ emeraldNight:{bg0:'#031a12',bg1:'#064e3b',ac:'#10b981',ac2:'#6ee7b7',ink:'#ffffff',sub:'#d1fae5',card:'#04291d',light:0},
+ royalViolet:{bg0:'#120726',bg1:'#31105e',ac:'#a855f7',ac2:'#e9d5ff',ink:'#ffffff',sub:'#ddd6fe',card:'#1d0b3d',light:0},
+ infernoOrange:{bg0:'#170702',bg1:'#431407',ac:'#f97316',ac2:'#fed7aa',ink:'#ffffff',sub:'#ffedd5',card:'#240c04',light:0},
+ noirGold:{bg0:'#09090b',bg1:'#18181b',ac:'#eab308',ac2:'#fef08a',ink:'#ffffff',sub:'#d4d4d8',card:'#121215',light:0},
+ frostSlate:{bg0:'#0b1322',bg1:'#1e293b',ac:'#38bdf8',ac2:'#e0f2fe',ink:'#ffffff',sub:'#cbd5e1',card:'#131e33',light:0},
+ tealMatrix:{bg0:'#031718',bg1:'#115e59',ac:'#14b8a6',ac2:'#99f6e4',ink:'#ffffff',sub:'#ccfbf1',card:'#062b2c',light:0},
+ sunsetPlum:{bg0:'#1f0821',bg1:'#581c4f',ac:'#f59e0b',ac2:'#fde047',ink:'#ffffff',sub:'#fae8ff',card:'#2c0c30',light:0},
+ cyberMagenta:{bg0:'#090314',bg1:'#1e0a3c',ac:'#ec4899',ac2:'#22d3ee',ink:'#ffffff',sub:'#f5d0fe',card:'#120626',light:0},
+ acidVolt:{bg0:'#060d04',bg1:'#142e09',ac:'#84cc16',ac2:'#bef264',ink:'#ffffff',sub:'#dcfce7',card:'#0c1c07',light:0},
+ rubyBrass:{bg0:'#1c060c',bg1:'#4c0519',ac:'#f59e0b',ac2:'#fde68a',ink:'#ffffff',sub:'#ffe4e6',card:'#2d0812',light:0},
+ cobaltSteel:{bg0:'#070d1f',bg1:'#172554',ac:'#60a5fa',ac2:'#dbeafe',ink:'#ffffff',sub:'#bfdbfe',card:'#0d1736',light:0},
+ bronzeEarth:{bg0:'#1a1007',bg1:'#3f2710',ac:'#d97706',ac2:'#fde68a',ink:'#ffffff',sub:'#fef3c7',card:'#28190b',light:0},
+ swissWhite:{bg0:'#f8fafc',bg1:'#e2e8f0',ac:'#1d4ed8',ac2:'#0f172a',ink:'#0f172a',sub:'#475569',card:'#ffffff',light:1},
+ ivoryGold:{bg0:'#fdfbf5',bg1:'#f3ecda',ac:'#b45309',ac2:'#78350f',ink:'#1c1917',sub:'#57534e',card:'#ffffff',light:1},
+ arcticMint:{bg0:'#f0fdf4',bg1:'#dcfce7',ac:'#047857',ac2:'#064e3b',ink:'#052e16',sub:'#3f6212',card:'#ffffff',light:1},
+ skyDay:{bg0:'#f0f9ff',bg1:'#e0f2fe',ac:'#0284c7',ac2:'#0c4a6e',ink:'#082f49',sub:'#475569',card:'#ffffff',light:1},
+ peachDay:{bg0:'#fff7ed',bg1:'#ffedd5',ac:'#c2410c',ac2:'#7c2d12',ink:'#271206',sub:'#78350f',card:'#ffffff',light:1},
+ roseQuartz:{bg0:'#fff1f2',bg1:'#ffe4e6',ac:'#be123c',ac2:'#881337',ink:'#2c0711',sub:'#64748b',card:'#ffffff',light:1},
+ champagne:{bg0:'#faf7f2',bg1:'#ebe2d3',ac:'#92400e',ac2:'#451a03',ink:'#1c1917',sub:'#6b5e51',card:'#ffffff',light:1},
+ crispPaper:{bg0:'#f4f4f5',bg1:'#e4e4e7',ac:'#18181b',ac2:'#dc2626',ink:'#09090b',sub:'#52525b',card:'#ffffff',light:1},
+ sageDay:{bg0:'#f2f7f4',bg1:'#dbeae1',ac:'#15803d',ac2:'#14532d',ink:'#0d2415',sub:'#4b5e50',card:'#ffffff',light:1}
+};
+const CORE_TPLS=[
+ ['stadium','Stadium','blue','Arena'],['gold','Royal Gold','gold','Heritage'],['sheet','Team Sheet','blue','Light'],['neon','Neon Hex','purple','Neon'],['hero','Captain Hero','blue','Captain'],
+ ['broadcast','TV Broadcast','blue','Broadcast'],['fire','Fire & Ember','red','Arena'],['retro','Retro Gazette','gold','Heritage'],['comic','Comic Pop','red','Light'],
+ ['turf','Emerald Turf','green','Arena'],['cyber','Cyber HUD','purple','Neon'],['sunset','Sunset Dusk','gold','Arena'],['frost','Ice & Frost','blue','Light'],
+ ['tricolor','India Pride','blue','Heritage'],['luxury','Minimal Noir','gold','Heritage'],['split','Captain Split','red','Captain'],['trophy','Cup Final','gold','Heritage']
 ];
+const MORE_TPLS=[
+ ['arena-floodlight','Floodlight Arena','blue','Arena','navyGold','flood','center','g443','rrect','rays'],
+ ['arena-thunder','Thunder Dome','blue','Arena','midnightCyan','beams','hud','g434','chamfer','sparks'],
+ ['arena-blaze','Blaze Bowl','red','Arena','infernoOrange','ember','center','g344','arch','vignette'],
+ ['arena-emerald-night','Night Pitch','green','Arena','emeraldNight','turf','split','g443','rrect','grid'],
+ ['arena-cobalt-pitch','Cobalt Stadium','blue','Arena','cobaltSteel','flood','banner','gHex','hex','glow'],
+ ['arena-super-over','Super Over','red','Arena','crimsonDark','slashes','hud','g434','slant','bolts'],
+ ['arena-powerplay','Powerplay Grid','purple','Arena','royalViolet','mesh','center','g443','chamfer','rings'],
+ ['arena-boundary-line','Boundary Line','green','Arena','tealMatrix','turf','split','g344','circle','dots'],
+ ['arena-pavilion','Pavilion End','gold','Arena','bronzeEarth','sunburst','banner','g443','arch','frame'],
+ ['arena-stadium-pulse','Stadium Pulse','blue','Arena','frostSlate','scan','hud','gHex','hex','glow'],
+ ['arena-pitch-storm','Pitch Storm','purple','Arena','cyberMagenta','beams','center','g434','diamond','sparks'],
+ ['arena-under-lights','Under Lights','gold','Arena','noirGold','flood','trophy','g443','rrect','rays'],
+ ['arena-crimson-oval','Crimson Oval','red','Arena','rubyBrass','slashes','banner','g344','arch','vignette'],
+ ['arena-diamond-turf','Diamond Turf','green','Arena','emeraldNight','halftone','center','gHex','diamond','dots'],
+ ['arena-night-derby','Night Derby','blue','Arena','navyGold','beams','split','g434','slant','bolts'],
+ ['arena-box-cricket','Box Arena','green','Arena','acidVolt','mesh','hud','g443','chamfer','rings'],
+ ['arena-twilight-bowl','Twilight Bowl','gold','Arena','sunsetPlum','sunburst','center','g344','circle','sparks'],
+ ['arena-gladiator-ring','Gladiator Ring','red','Arena','infernoOrange','marble','trophy','g434','arch','frame'],
+ ['tv-prime-sports','Prime Sports TV','blue','Broadcast','midnightCyan','slashes','split','g443','slant','grid'],
+ ['tv-world-feed','World Feed HD','blue','Broadcast','cobaltSteel','scan','split','g65','rrect','bars'],
+ ['tv-matchday-live','Matchday Live','red','Broadcast','crimsonDark','beams','hud','g434','chamfer','bolts'],
+ ['tv-box-score','Box Score Pro','blue','Broadcast','frostSlate','mesh','split','g65','rrect','frame'],
+ ['tv-replay-slate','Replay Slate','purple','Broadcast','royalViolet','slashes','hud','g443','slant','glow'],
+ ['tv-toss-update','Toss Report','green','Broadcast','tealMatrix','halftone','split','g344','chamfer','dots'],
+ ['tv-lineup-ticker','Lineup Ticker','blue','Broadcast','navyGold','scan','split','g65','rrect','bars'],
+ ['tv-dugout-cam','Dugout Cam','green','Broadcast','emeraldNight','flood','hud','g443','rrect','sparks'],
+ ['tv-commentary-box','Commentary Box','gold','Broadcast','noirGold','slashes','split','g344','chamfer','frame'],
+ ['tv-studio-desk','Studio Desk','blue','Broadcast','swissWhite','minimal','split','g65','rrect','bars'],
+ ['tv-ultra-4k','Ultra 4K Feed','purple','Broadcast','cyberMagenta','scan','hud','g434','slant','glow'],
+ ['tv-prime-eleven','Prime Eleven','red','Broadcast','rubyBrass','beams','split','g443','chamfer','vignette'],
+ ['tv-weekend-slam','Weekend Slam','gold','Broadcast','infernoOrange','slashes','hud','g344','slant','sparks'],
+ ['tv-franchise-wire','Franchise Wire','blue','Broadcast','skyDay','halftone','split','g65','rrect','bars'],
+ ['tv-playoff-alert','Playoff Alert','red','Broadcast','crimsonDark','mesh','hud','g443','chamfer','bolts'],
+ ['tv-opener-slate','Opener Slate','blue','Broadcast','midnightCyan','flood','split','g344','circle','rings'],
+ ['tv-highlights-cut','Highlights Cut','gold','Broadcast','sunsetPlum','slashes','hud','g434','slant','glow'],
+ ['tv-scorecard-pro','Scorecard Pro','green','Broadcast','ivoryGold','minimal','split','g65','rrect','frame'],
+ ['cap-skipper-right','Skipper Spotlight','blue','Captain','navyGold','flood','cap','gCapR','chamfer','rays'],
+ ['cap-skipper-left','Mirror Captain','blue','Captain','midnightCyan','beams','cap','gCapL','rrect','glow'],
+ ['cap-emerald-lead','Emerald Skipper','green','Captain','emeraldNight','turf','cap','gCapR','arch','sparks'],
+ ['cap-crimson-boss','Crimson Leader','red','Captain','crimsonDark','slashes','cap','gCapL','slant','vignette'],
+ ['cap-golden-arm','Golden Captain','gold','Captain','noirGold','sunburst','cap','gCapR','rrect','rays'],
+ ['cap-neon-command','Neon Commander','purple','Captain','cyberMagenta','scan','cap','gCapL','hex','glow'],
+ ['cap-frost-skipper','Frost Leader','blue','Captain','frostSlate','halftone','cap','gCapR','chamfer','rings'],
+ ['cap-ivory-hero','Ivory Hero','gold','Captain','ivoryGold','minimal','cap','gCapL','arch','frame'],
+ ['cap-noir-chief','Noir Skipper','gold','Captain','noirGold','marble','cap','gCapR','rrect','frame'],
+ ['cap-cyber-lead','Cyber Skipper','green','Captain','tealMatrix','mesh','cap','gCapL','hex','bolts'],
+ ['cap-royal-general','Royal General','red','Captain','rubyBrass','sunburst','cap','gCapR','arch','rays'],
+ ['cap-blaze-skipper','Blaze Skipper','red','Captain','infernoOrange','ember','cap','gCapL','chamfer','sparks'],
+ ['cap-teal-captain','Teal Captain','green','Captain','sageDay','minimal','cap','gCapR','rrect','bars'],
+ ['cap-sunset-lead','Sunset Leader','gold','Captain','sunsetPlum','flood','cap','gCapL','circle','glow'],
+ ['cap-violet-king','Violet Skipper','purple','Captain','royalViolet','beams','cap','gCapR','diamond','sparks'],
+ ['cap-cobalt-hero','Cobalt Hero','blue','Captain','cobaltSteel','slashes','cap','gCapL','slant','rings'],
+ ['cap-amber-chief','Amber Chief','gold','Captain','bronzeEarth','halftone','cap','gCapR','chamfer','vignette'],
+ ['cap-trophy-lead','Trophy Skipper','gold','Captain','champagne','minimal','cap','gCapL','rrect','frame'],
+ ['light-swiss-grid','Swiss Clean','blue','Light','swissWhite','minimal','edit','g443','rrect','bars'],
+ ['light-arctic-mint','Arctic Mint','green','Light','arcticMint','halftone','edit','g344','circle','dots'],
+ ['light-ivory-club','Ivory Club','gold','Light','ivoryGold','minimal','banner','g434','arch','frame'],
+ ['light-sky-editorial','Sky Editorial','blue','Light','skyDay','slashes','edit','g65','rrect','bars'],
+ ['light-sandstone','Warm Sandstone','gold','Light','peachDay','sunburst','center','g443','chamfer','frame'],
+ ['light-cloud-eleven','Cloud Eleven','blue','Light','swissWhite','mesh','split','g344','circle','dots'],
+ ['light-porcelain-gold','Porcelain Gold','gold','Light','champagne','marble','banner','g434','arch','frame'],
+ ['light-studio-white','Studio White','red','Light','crispPaper','slashes','edit','g443','slant','bars'],
+ ['light-pastel-peach','Peach Day','gold','Light','peachDay','halftone','center','gHex','hex','dots'],
+ ['light-sage-meadow','Sage Meadow','green','Light','sageDay','minimal','edit','g344','rrect','frame'],
+ ['light-cobalt-day','Daylight Blue','blue','Light','skyDay','beams','split','g434','chamfer','rings'],
+ ['light-crisp-mono','Crisp Mono','red','Light','crispPaper','minimal','edit','g65','rrect','frame'],
+ ['light-rose-quartz','Rose Quartz','red','Light','roseQuartz','sunburst','center','g443','circle','dots'],
+ ['light-paper-modern','Paper Modern','gold','Light','ivoryGold','halftone','edit','g344','chamfer','bars'],
+ ['light-chalkboard','Soft Chalk','green','Light','arcticMint','mesh','banner','g434','arch','dots'],
+ ['light-champagne','Champagne Silk','gold','Light','champagne','minimal','trophy','g443','rrect','frame'],
+ ['light-mint-breeze','Mint Breeze','green','Light','sageDay','slashes','split','gHex','circle','rings'],
+ ['light-linen-press','Linen Press','blue','Light','swissWhite','halftone','edit','g434','chamfer','frame'],
+ ['her-maharaja-gold','Maharaja Gold','gold','Heritage','noirGold','sunburst','trophy','g443','arch','rays'],
+ ['her-vintage-lords','Lords Archive','green','Heritage','champagne','minimal','banner','g434','arch','frame'],
+ ['her-ivory-crest','Pavilion Crest','gold','Heritage','ivoryGold','marble','trophy','g344','rrect','frame'],
+ ['her-imperial-velvet','Velvet Crown','red','Heritage','rubyBrass','flood','banner','g443','arch','vignette'],
+ ['her-bronze-medal','Bronze Medal','gold','Heritage','bronzeEarth','halftone','trophy','g434','circle','rings'],
+ ['her-sovereign-red','Sovereign Red','red','Heritage','crimsonDark','marble','banner','g344','arch','frame'],
+ ['her-emerald-crown','Emerald Crown','green','Heritage','emeraldNight','sunburst','trophy','g443','chamfer','rays'],
+ ['her-dynasty-shield','Dynasty Shield','blue','Heritage','navyGold','mesh','banner','gHex','hex','frame'],
+ ['her-sepia-almanac','Classic Almanac','gold','Heritage','bronzeEarth','minimal','edit','g65','rrect','frame'],
+ ['her-ruby-jubilee','Ruby Jubilee','red','Heritage','rubyBrass','sunburst','trophy','g434','circle','sparks'],
+ ['her-sapphire-knight','Sapphire Knight','blue','Heritage','cobaltSteel','marble','banner','g443','arch','frame'],
+ ['her-platinum-club','Platinum Club','blue','Heritage','frostSlate','flood','trophy','g344','chamfer','rays'],
+ ['her-laurel-honors','Laurel Honors','green','Heritage','sageDay','sunburst','banner','g434','circle','frame'],
+ ['her-copper-forge','Copper Forge','gold','Heritage','infernoOrange','marble','trophy','g443','chamfer','sparks'],
+ ['her-monarch-scroll','Monarch Scroll','gold','Heritage','champagne','halftone','banner','g344','arch','frame'],
+ ['her-diamond-jubilee','Diamond Jubilee','purple','Heritage','royalViolet','sunburst','trophy','gHex','diamond','sparks'],
+ ['her-obsidian-gold','Obsidian Gold','gold','Heritage','noirGold','marble','banner','g434','chamfer','rays'],
+ ['her-heritage-test','Test Match Whites','blue','Heritage','swissWhite','minimal','trophy','g443','rrect','frame'],
+ ['neon-synthwave','Synthwave Grid','purple','Neon','cyberMagenta','scan','hud','gHex','hex','glow'],
+ ['neon-laser-aqua','Laser Aqua','blue','Neon','midnightCyan','beams','hud','g434','chamfer','bolts'],
+ ['neon-volt-green','Volt Matrix','green','Neon','acidVolt','scan','hud','g443','slant','grid'],
+ ['neon-magenta-arc','Magenta Arc','purple','Neon','cyberMagenta','mesh','center','g344','circle','rings'],
+ ['neon-plasma-blue','Plasma Blue','blue','Neon','cobaltSteel','beams','hud','gHex','diamond','glow'],
+ ['neon-acid-lime','Acid Lime','green','Neon','acidVolt','slashes','hud','g434','chamfer','bolts'],
+ ['neon-vapor-pink','Vapor Glow','purple','Neon','sunsetPlum','scan','center','g443','circle','glow'],
+ ['neon-toxic-amber','Amber Pulse','gold','Neon','infernoOrange','mesh','hud','g344','hex','sparks'],
+ ['neon-uv-violet','UV Violet','purple','Neon','royalViolet','scan','hud','gHex','hex','glow'],
+ ['neon-arcade-8bit','Arcade Night','red','Neon','crimsonDark','scan','hud','g434','chamfer','bolts'],
+ ['neon-hyper-cyan','Hyper Cyan','blue','Neon','tealMatrix','beams','center','g443','diamond','rings'],
+ ['neon-chrome-pulse','Chrome Pulse','blue','Neon','frostSlate','scan','hud','g344','slant','glow'],
+ ['neon-outrun-sun','Outrun Sunset','gold','Neon','sunsetPlum','sunburst','hud','g434','circle','rays'],
+ ['neon-holo-prism','Holo Prism','purple','Neon','cyberMagenta','marble','center','gHex','diamond','sparks'],
+ ['neon-crimson-glitch','Crimson Glitch','red','Neon','crimsonDark','slashes','hud','g443','slant','bolts'],
+ ['neon-cobalt-flux','Cobalt Flux','blue','Neon','midnightCyan','mesh','hud','g344','hex','glow'],
+ ['neon-emerald-flux','Emerald Flux','green','Neon','emeraldNight','scan','hud','g434','chamfer','rings'],
+ ['neon-orbital-ring','Orbital Neon','purple','Neon','royalViolet','flood','center','gHex','circle','glow']
+];
+const STUDIO_MAP=Object.fromEntries(MORE_TPLS.map(t=>[t[0],{defCol:t[2],cat:t[3],pal:t[4],bg:t[5],head:t[6],grid:t[7],card:t[8],fx:t[9]}]));
+const TEMPLATES=[...CORE_TPLS,...MORE_TPLS.map(([id,name,col,cat])=>[id,name,col,cat])];
 function logoAt(g,cx,cy,s){g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-587,-124);logo(g);g.restore()}
 function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function benchList(){return S.bench.map(s=>s.trim()).filter(Boolean)}
@@ -786,7 +1102,111 @@ function drawTrophy(g){let q=g.createRadialGradient(585,220,20,585,540,920);q.ad
  infoRow(g,1006,{r:10,fill:'#12101eee',line:'#f5c542',head:'#ffd86b',fg:'#fff'});
  footer(g,1138,'#ffd86b','#ffffff')}
 
-function draw(g){C=THEMES[S.color]||THEMES.blue;g.save();({
+function studioGrid(kind,list){
+ if(kind==='g344')return list.map((p,i)=>{const row=i<3?0:i<7?1:2,col=i<3?i:i<7?i-3:i-7,cx=row===0?305+col*280:165+col*280,y=336+row*198;return{p,i,x:cx-118,y,w:236,h:182,cx}});
+ if(kind==='g434')return list.map((p,i)=>{const row=i<4?0:i<7?1:2,col=i<4?i:i<7?i-4:i-7,cx=row===1?305+col*280:165+col*280,y=336+row*198;return{p,i,x:cx-118,y,w:236,h:182,cx}});
+ if(kind==='gHex')return list.map((p,i)=>{const row=i<4?0:i<7?1:2,col=i<4?i:i<7?i-4:i-7,cx=row===1?315+col*270:180+col*270,y=338+row*186;return{p,i,x:cx-108,y,w:216,h:192,cx}});
+ if(kind==='g65')return list.map((p,i)=>{const col=i<6?0:1,row=i%6,x=col?598:34,y=332+row*98;return{p,i,x,y,w:538,h:88,cx:x+269,wide:1}});
+ if(kind==='gCapR'||kind==='gCapL'){const off=kind==='gCapR'?42:548;return list.map((p,i)=>{const row=Math.floor(i/3),inRow=row===3?2:3,col=i%3,cx=off+95+col*190+(3-inRow)*95,y=328+row*148;return{p,i,x:cx-86,y,w:172,h:136,cx,mini:1}})}
+ return list.map((p,i)=>{const row=i<4?0:i<8?1:2,col=i-row*4,cx=row<2?165+col*280:305+col*280,y=336+row*198;return{p,i,x:cx-118,y,w:236,h:182,cx}})}
+function traceShape(g,sh,x,y,w,h){const cx=x+w/2,cy=y+h/2;
+ if(sh==='chamfer'){const c=Math.min(w,h)*.16;poly(g,[[x+c,y],[x+w-c,y],[x+w,y+c],[x+w,y+h-c],[x+w-c,y+h],[x+c,y+h],[x,y+h-c],[x,y+c]]);return}
+ if(sh==='arch'){const a=Math.min(w*.45,42);g.beginPath();g.moveTo(x,y+a);g.quadraticCurveTo(cx,y-a*.35,x+w,y+a);g.lineTo(x+w,y+h-12);g.quadraticCurveTo(x+w,y+h,x+w-12,y+h);g.lineTo(x+12,y+h);g.quadraticCurveTo(x,y+h,x,y+h-12);g.closePath();return}
+ if(sh==='slant'){const k=Math.min(20,w*.12);poly(g,[[x+k,y],[x+w,y],[x+w-k,y+h],[x,y+h]]);return}
+ if(sh==='diamond'){poly(g,[[cx,y],[x+w,cy],[cx,y+h],[x,cy]]);return}
+ if(sh==='hex'){flatHex(g,cx,cy,w,h);return}
+ rrect(g,x,y,w,h,Math.min(18,h*.22))}
+function drawStudioCard(g,it,sh,pal){const{p,i,x,y,w,h,cx,wide,mini}=it,ac=pal.ac,ac2=pal.ac2;
+ if(wide){
+  g.save();rrect(g,x,y,w,h,14);g.fillStyle=pal.card;g.shadowColor=pal.light?'rgba(15,23,42,.12)':'rgba(0,0,0,.45)';g.shadowBlur=12;g.fill();g.restore();
+  rrect(g,x,y,w,h,14);g.strokeStyle=pal.light?ac+'55':ac+'99';g.lineWidth=2;g.stroke();
+  text(g,String(i+1).padStart(2,'0'),x+42,y+h/2+1,{fam:'PA',size:36,color:ac});
+  const pr=Math.floor(h*.41),px=x+118,py=y+h/2;
+  g.save();g.beginPath();g.arc(px,py,pr,0,7);g.fillStyle=pal.light?'#e2e8f0':'#1e293b';g.fill();g.clip();photo(g,p,px-pr,py-pr,pr*2,pr*2);g.restore();
+  g.beginPath();g.arc(px,py,pr,0,7);g.strokeStyle=ac;g.lineWidth=2.5;g.stroke();
+  text(g,p.name.toUpperCase(),x+176,y+h/2+1,{size:32,max:w-220,weight:700,align:'left',color:pal.ink});
+  if(i===S.cap||i===S.vc||i===S.wk){const tag=i===S.cap?'C':i===S.vc?'VC':'WK';rrect(g,x+w-56,y+h/2-15,42,30,15);g.fillStyle=ac;g.fill();text(g,tag,x+w-35,y+h/2,{size:17,weight:700,color:pal.light?'#ffffff':'#090d16'})}
+  return}
+ if(sh==='circle'){const rad=Math.min(w,h)*(mini?.39:.41),cy=y+rad+4;
+  g.save();g.beginPath();g.arc(cx,cy,rad,0,7);g.fillStyle=pal.card;g.shadowColor=ac+'66';g.shadowBlur=16;g.fill();g.shadowColor='transparent';g.clip();photo(g,p,cx-rad,cy-rad,rad*2,rad*2);g.restore();
+  g.beginPath();g.arc(cx,cy,rad,0,7);g.strokeStyle=ac;g.lineWidth=mini?3:4;g.stroke();
+  const bw=Math.min(w,mini?154:210),bh=mini?30:38;rrect(g,cx-bw/2,y+h-bh,bw,bh,bh/2);g.fillStyle=pal.light?pal.ink:pal.card;g.fill();g.strokeStyle=ac;g.lineWidth=2;g.stroke();
+  text(g,`${i+1}. ${p.name.toUpperCase()}`,cx,y+h-bh/2+1,{size:mini?18:22,max:bw-16,weight:700,color:'#ffffff'});
+  if(i===S.cap||i===S.vc||i===S.wk){const tag=i===S.cap?'C':i===S.vc?'VC':'WK';g.beginPath();g.arc(cx+rad*.74,cy-rad*.72,16,0,7);g.fillStyle=ac;g.fill();text(g,tag,cx+rad*.74,cy-rad*.71,{size:14,weight:700,color:pal.light?'#ffffff':'#090d16'})}
+  return}
+ g.save();traceShape(g,sh,x,y,w,h);g.shadowColor=pal.light?'rgba(15,23,42,.15)':'rgba(0,0,0,.55)';g.shadowBlur=16;g.fillStyle=pal.card;g.fill();g.shadowColor='transparent';g.clip();
+ photo(g,p,x,y,w,h);
+ const fg=g.createLinearGradient(0,y+h*.48,0,y+h);fg.addColorStop(0,'rgba(0,0,0,0)');fg.addColorStop(.55,pal.light?'rgba(15,23,42,.82)':'rgba(4,9,24,.88)');fg.addColorStop(1,pal.light?'rgba(15,23,42,.96)':'rgba(4,9,24,.98)');
+ g.fillStyle=fg;g.fillRect(x,y+h*.48,w,h*.52);g.restore();
+ traceShape(g,sh,x,y,w,h);g.strokeStyle=ac;g.lineWidth=mini?2.5:3;g.stroke();
+ text(g,p.name.toUpperCase(),cx,y+h-(mini?16:22),{size:mini?20:26,max:w-18,weight:700,color:'#ffffff',shadow:'#000000'});
+ g.beginPath();g.arc(x+(sh==='diamond'?w/2:18),y+18,mini?13:16,0,7);g.fillStyle=ac;g.fill();
+ text(g,String(i+1),x+(sh==='diamond'?w/2:18),y+19,{fam:'PA',size:mini?16:19,color:pal.light?'#ffffff':'#090d16'});
+ if(i===S.cap||i===S.vc||i===S.wk){const tag=i===S.cap?'C':i===S.vc?'VC':'WK';rrect(g,x+w-(sh==='diamond'?w/2+18:46),y+6,38,24,12);g.fillStyle=ac2;g.fill();text(g,tag,x+w-(sh==='diamond'?w/2-1:27),y+18,{size:14,weight:700,color:'#090d16'})}}
+function renderStudioTpl(g,sp){
+ const base=T_PALS[sp.pal]||T_PALS.navyGold,customCol=S.color&&S.color!==sp.defCol;
+ const pal={...base,ac:customCol?C[0]:base.ac,ac2:customCol?(base.light?C[1]:C[2]):base.ac2};
+ const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,pal.bg0);q.addColorStop(.55,pal.bg1);q.addColorStop(1,pal.bg0);g.fillStyle=q;g.fillRect(0,0,W,H);
+ const bg=sp.bg;
+ if(bg==='flood'){for(const[fx,fy]of[[120,60],[1050,60],[585,420]]){const rg=g.createRadialGradient(fx,fy,10,fx,fy,520);rg.addColorStop(0,pal.ac+(pal.light?'22':'44'));rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,W,H)}}
+ else if(bg==='sunburst'){g.save();g.translate(585,180);g.fillStyle=pal.ac;g.globalAlpha=pal.light?.07:.08;for(let i=0;i<24;i+=2){const a=i*Math.PI/12;poly(g,[[0,0],[Math.cos(a)*1600,Math.sin(a)*1600],[Math.cos(a+.13)*1600,Math.sin(a+.13)*1600]]);g.fill()}g.restore()}
+ else if(bg==='slashes'){g.save();g.globalAlpha=pal.light?.1:.14;g.fillStyle=pal.ac;for(let k=-2;k<6;k++){const sx=k*260;poly(g,[[sx,0],[sx+110,0],[sx-240,H],[sx-350,H]]);g.fill()}g.restore()}
+ else if(bg==='scan'||bg==='mesh'){g.save();g.strokeStyle=pal.ac;g.globalAlpha=pal.light?.11:.15;g.lineWidth=1.5;for(let x=0;x<=W;x+=58){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<=H;y+=58){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}g.restore()}
+ else if(bg==='turf'){g.save();for(let y=280;y<H;y+=72){g.fillStyle=(y/72)%2?'rgba(255,255,255,.035)':'rgba(0,0,0,.1)';g.fillRect(0,y,W,36)}g.strokeStyle=pal.ac+'44';g.lineWidth=4;g.beginPath();g.arc(585,680,320,0,7);g.stroke();g.restore()}
+ else if(bg==='beams'||bg==='ember'){const r=rng(bg==='beams'?41:73);g.save();for(let i=0;i<44;i++){g.fillStyle=i%2?pal.ac:pal.ac2;g.globalAlpha=.08+r()*.22;g.beginPath();g.arc(r()*W,r()*H,2+r()*6,0,7);g.fill()}g.restore()}
+ else if(bg==='halftone'||bg==='marble'){const r=rng(61);g.save();g.fillStyle=pal.ac;for(let gx=36;gx<W;gx+=46)for(let gy=36;gy<H;gy+=46){g.globalAlpha=.04+r()*.08;g.beginPath();g.arc(gx,gy,3,0,7);g.fill()}g.restore()}
+ const hd=sp.head;
+ if(hd==='split'){
+  g.fillStyle=pal.ac+(pal.light?'18':'28');poly(g,[[0,0],[W,0],[W,260],[0,305]]);g.fill();
+  g.fillStyle=pal.ac;g.fillRect(0,295,W,6);logoAt(g,155,148,.9);
+  text(g,S.title.toUpperCase(),715,92,{fam:'PA',size:96,max:760,skew:-.12,color:pal.ink});
+  text(g,S.team.toUpperCase(),715,174,{fam:'PA',size:46,max:720,color:pal.light?pal.ac:pal.ac2});
+  text(g,[S.l1,S.l2,S.r1,S.r2].filter(Boolean).join('  |  ').toUpperCase(),715,232,{size:23,max:760,weight:600,color:pal.sub});
+ }else if(hd==='hud'){
+  g.strokeStyle=pal.ac;g.lineWidth=3;g.strokeRect(24,24,W-48,256);logoAt(g,148,150,.85);
+  rrect(g,270,46,210,32,16);g.fillStyle=pal.ac;g.fill();text(g,'MATCHDAY SQUAD',375,62,{size:16,weight:700,color:pal.light?'#ffffff':'#090d16'});
+  text(g,S.team.toUpperCase(),270,130,{fam:'PA',size:78,max:620,align:'left',color:pal.ink});
+  text(g,S.title.toUpperCase(),270,210,{fam:'PA',size:48,max:620,align:'left',color:pal.light?pal.ac:pal.ac2});
+  text(g,[S.day,S.date].filter(Boolean).join(', ').toUpperCase(),1120,66,{size:22,max:320,align:'right',weight:700,color:pal.sub});
+ }else if(hd==='edit'){
+  logoAt(g,130,136,.8);
+  text(g,S.team.toUpperCase(),250,94,{fam:'PA',size:86,max:880,align:'left',color:pal.ink});
+  text(g,S.title.toUpperCase(),250,174,{size:40,max:880,align:'left',weight:700,color:pal.ac});
+  text(g,[S.l1,S.l2,S.r1,S.r2].filter(Boolean).join(' • ').toUpperCase(),250,224,{size:22,max:880,align:'left',color:pal.sub});
+  g.fillStyle=pal.ac;g.fillRect(42,272,W-84,4);
+ }else if(hd==='cap'){
+  logoAt(g,1055,126,.82);
+  text(g,S.team.toUpperCase(),46,96,{fam:'PA',size:92,max:840,align:'left',skew:-.14,color:pal.ink});
+  text(g,S.title.toUpperCase(),50,178,{fam:'PA',size:52,max:740,align:'left',color:pal.light?pal.ac:pal.ac2});
+  text(g,[S.vs?'VS '+S.vs:'',S.day,S.date].filter(Boolean).join('  |  ').toUpperCase(),52,236,{size:26,max:760,align:'left',weight:600,color:pal.sub});
+ }else{
+  logoAt(g,585,112,.86);
+  for(const[a,b,tx]of[[S.l1,S.l2,230],[S.r1,S.r2,940]]){text(g,a.toUpperCase(),tx,84,{size:30,max:300,weight:600,color:pal.ink});text(g,b.toUpperCase(),tx,128,{size:34,max:300,weight:700,color:pal.ac})}
+  text(g,S.title.toUpperCase(),585,256,{fam:'PA',size:102,max:940,color:pal.ink,shadow:pal.light?'transparent':'rgba(0,0,0,.6)'});
+  g.fillStyle=pal.ac;g.fillRect(140,298,W-280,4);
+ }
+ const items=studioGrid(sp.grid,S.players);
+ items.forEach(it=>drawStudioCard(g,it,sp.card,pal));
+ if(sp.grid==='g65'){
+  const bx=598,by=332+5*98;rrect(g,bx,by,538,88,14);g.fillStyle=pal.ac;g.fill();
+  cricketBall(g,bx+66,by+44,32,S.ball);text(g,`${S.ball.toUpperCase()} BALL`,bx+310,by+45,{fam:'PA',size:42,max:340,color:pal.light?'#ffffff':'#090d16'})}
+ if(sp.grid==='gCapR'||sp.grid==='gCapL'){
+  const cap=S.players[S.cap]||S.players[0],isR=sp.grid==='gCapR',hx=isR?640:34,hw=496,hy=328,hh=470;
+  g.save();rrect(g,hx,hy,hw,hh,22);g.fillStyle=pal.card;g.shadowColor=pal.ac+'55';g.shadowBlur=22;g.fill();g.shadowColor='transparent';g.clip();
+  const full=fullCutout(cap);
+  if(full){const k=Math.min(hw/full.width,hh/full.height)*(cap.fz||1),dw=full.width*k,dh=full.height*k;g.drawImage(full,hx+(hw-dw)/2+(cap.fx||0),hy+hh-dh+(cap.fy||0),dw,dh)}
+  else photo(g,cap,hx,hy,hw,hh);
+  const cg=g.createLinearGradient(0,hy+hh*.6,0,hy+hh);cg.addColorStop(0,'rgba(0,0,0,0)');cg.addColorStop(1,'rgba(4,8,20,.92)');g.fillStyle=cg;g.fillRect(hx,hy+hh*.6,hw,hh*.4);g.restore();
+  rrect(g,hx,hy,hw,hh,22);g.strokeStyle=pal.ac;g.lineWidth=3.5;g.stroke();
+  rrect(g,hx+24,hy+hh-92,hw-48,74,14);g.fillStyle=pal.light?pal.ink:pal.bg0;g.fill();g.strokeStyle=pal.ac;g.lineWidth=2;g.stroke();
+  text(g,'CAPTAIN',hx+hw/2,hy+hh-70,{size:17,weight:700,color:pal.ac});text(g,cap.name.toUpperCase(),hx+hw/2,hy+hh-38,{fam:'PA',size:36,max:hw-72,color:'#ffffff'});
+  const iy=820;rrect(g,hx,iy,hw,90,14);g.fillStyle=pal.card;g.fill();g.strokeStyle=pal.ac+'99';g.lineWidth=2;g.stroke();
+  cricketBall(g,hx+58,iy+45,28,S.ball);text(g,`${S.ball.toUpperCase()} BALL MATCH`,hx+280,iy+46,{fam:'PA',size:32,max:340,color:pal.ink})}
+ benchRow(g,938,{r:12,fill:pal.light?'#ffffff':pal.card,line:pal.ac,head:pal.light?pal.ac:pal.ac2,fg:pal.ink});
+ infoRow(g,1006,{r:12,fill:pal.light?'#ffffff':pal.card,line:pal.ac,head:pal.light?pal.ac:pal.ac2,fg:pal.ink});
+ footer(g,1138,pal.light?pal.ac:pal.ac2,pal.ink);
+ if(sp.fx==='frame'||sp.fx==='bars'){g.strokeStyle=pal.ac;g.lineWidth=3;g.strokeRect(14,14,W-28,H-28)}}
+function draw(g){C=THEMES[S.color]||THEMES.blue;g.save();const sp=STUDIO_MAP[S.template];if(sp)renderStudioTpl(g,sp);else({
  gold:drawGold,sheet:drawSheet,neon:drawNeon,hero:drawHero,
  broadcast:drawBroadcast,fire:drawFire,retro:drawRetro,comic:drawComic,
  turf:drawTurf,cyber:drawCyber,sunset:drawSunset,frost:drawFrost,
@@ -819,41 +1239,58 @@ function drawStadium(g){g.drawImage(background(),0,0,W,H);
  g.font='600 31px PO';const half=Math.min(460,g.measureText(S.tagline.toUpperCase().split('').join(' ')).width)/2;
  if(S.tagline){glowLine(g,640-half-62,1250,640-half-18,1250,3);glowLine(g,640+half+18,1250,640+half+62,1250,3)}
 }
-let raf;function queue(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>draw(ctx));clearTimeout(thumbT);if($('tplScreen')&&!$('tplScreen').hidden)thumbT=setTimeout(thumbs,350)}
-let thumbT;
+let raf,thumbT,tplRaf=0,logoRaf=0,tplCat='All',logoCat='All';
+function queue(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>draw(ctx));clearTimeout(thumbT);if($('tplScreen')&&!$('tplScreen').hidden)thumbT=setTimeout(thumbs,350)}
 function tplLabel(){const t=TEMPLATES.find(([id])=>id===S.template);if($('currentTplName'))$('currentTplName').textContent=t?t[1]:S.template}
 function logoLabel(){const l=S.logo?'Custom Upload':(LOGOS.find(x=>x[0]===S.logoPreset)?.[1]||'Auto / Default');if($('currentLogoName'))$('currentLogoName').textContent=l}
 function syncHeaderTeam(){const n=$('headerSquadNote');if(!n)return;const tm=(S.team||'').trim();n.textContent=tm?`Preloaded with your ${tm} squad details.`:'Preloaded with your squad details.'}
-function thumbs(){const keep=[S.template,S.color];for(const[id,,color]of TEMPLATES){const b=$('t-'+id),g=b.querySelector('canvas').getContext('2d');S.template=id;S.color=id===keep[0]?keep[1]:color;g.setTransform(234/W,0,0,256/H,0,0);draw(g);b.setAttribute('aria-pressed',id===keep[0])}[S.template,S.color]=keep;C=THEMES[S.color]||THEMES.blue}
-function openTplScreen(){if($('tplScreen')){$('tplScreen').hidden=false;thumbs()}}
-function closeTplScreen(){if($('tplScreen'))$('tplScreen').hidden=true}
+function paintBatch(items,paintOne,rafSetter,isOpen){
+ let idx=0;const first=Math.min(8,items.length);for(;idx<first;idx++)paintOne(items[idx]);
+ if(idx>=items.length)return;
+ const step=()=>{if(!isOpen())return;const end=Math.min(idx+8,items.length);for(;idx<end;idx++)paintOne(items[idx]);if(idx<items.length)rafSetter(requestAnimationFrame(step))};
+ rafSetter(requestAnimationFrame(step))}
+function drawOneThumb(id,color,keep){const b=$('t-'+id);if(!b)return;const c=b.querySelector('canvas');if(!c)return;
+ const g=c.getContext('2d');S.template=id;S.color=id===keep[0]?keep[1]:color;g.setTransform(180/W,0,0,197/H,0,0);draw(g);b.setAttribute('aria-pressed',id===keep[0])}
+function renderTplCats(){const cats=['All','Arena','Broadcast','Captain','Light','Heritage','Neon'];const box=$('tplCats');if(!box)return;
+ box.replaceChildren(...cats.map(cat=>{const b=document.createElement('button');b.type='button';b.className='cat';
+  b.textContent=cat;b.setAttribute('aria-pressed',tplCat===cat);b.onclick=()=>{tplCat=cat;renderTplCats();renderTemplates(true)};return b}))}
+function renderTemplates(paintNow){const box=$('templates');if(!box)return;cancelAnimationFrame(tplRaf);
+ const items=tplCat==='All'?TEMPLATES:TEMPLATES.filter(t=>t[3]===tplCat);
+ box.replaceChildren(...items.map(([id,name,color])=>{const b=document.createElement('button');b.type='button';b.id='t-'+id;b.className='tpl';
+  const c=document.createElement('canvas');c.width=180;c.height=197;b.append(c,name);
+  b.setAttribute('aria-pressed',S.template===id);
+  b.onclick=()=>{if(S.template!==id){S.template=id;S.color=color;$('color').value=color;tplLabel();changed()}closeTplScreen()};return b}));
+ if(paintNow){const keep=[S.template,S.color];paintBatch(items,([id,,color])=>{drawOneThumb(id,color,keep);[S.template,S.color]=keep;C=THEMES[S.color]||THEMES.blue},r=>{tplRaf=r},()=>$('tplScreen')&&!$('tplScreen').hidden)}}
+function thumbs(){const keep=[S.template,S.color];const vis=tplCat==='All'?TEMPLATES:TEMPLATES.filter(t=>t[3]===tplCat);
+ for(const[id,,color]of vis)drawOneThumb(id,color,keep);[S.template,S.color]=keep;C=THEMES[S.color]||THEMES.blue}
+function openTplScreen(){if($('tplScreen')){$('tplScreen').hidden=false;renderTplCats();renderTemplates(true)}}
+function closeTplScreen(){cancelAnimationFrame(tplRaf);if($('tplScreen'))$('tplScreen').hidden=true}
 if($('openTemplates'))$('openTemplates').onclick=openTplScreen;
 if($('closeTemplates'))$('closeTemplates').onclick=closeTplScreen;
-let logoCat='All';
-function renderLogoCats(){const cats=['All','Animals','Cricket','Royal','Power'];const box=$('logoCats');if(!box)return;
+function renderLogoCats(){const cats=['All','Animals','Cricket','Royal','Weapons','Power','Monograms'];const box=$('logoCats');if(!box)return;
  box.replaceChildren(...cats.map(cat=>{const b=document.createElement('button');b.type='button';b.className='cat';
-  const count=cat==='All'?LOGOS.length:LOGOS.filter(l=>l[2]===cat).length;b.textContent=`${cat} (${count})`;
-  b.setAttribute('aria-pressed',logoCat===cat);b.onclick=()=>{logoCat=cat;renderLogoCats();renderLogos()};return b}))}
-function renderLogos(){const box=$('logos');if(!box)return;
+  b.textContent=cat;b.setAttribute('aria-pressed',logoCat===cat);b.onclick=()=>{logoCat=cat;renderLogoCats();renderLogos()};return b}))}
+function renderLogos(){const box=$('logos');if(!box)return;cancelAnimationFrame(logoRaf);
  const items=logoCat==='All'?LOGOS:LOGOS.filter(l=>l[2]===logoCat);
  const autoBtn=document.createElement('button');autoBtn.type='button';autoBtn.id='l-auto';autoBtn.className='logo-btn';
- const ac=document.createElement('canvas');ac.width=240;ac.height=180;
- const ag=ac.getContext('2d');ag.save();ag.translate(120,90);ag.scale(.64,.64);ag.translate(-587,-124);autoLogo(ag);ag.restore();
+ const ac=document.createElement('canvas');ac.width=180;ac.height=135;
+ const ag=ac.getContext('2d');ag.save();ag.translate(90,67);ag.scale(.48,.48);ag.translate(-587,-124);autoLogo(ag);ag.restore();
  autoBtn.append(ac,'Auto / Default');autoBtn.setAttribute('aria-pressed',!S.logo&&!S.logoPreset);
  autoBtn.onclick=()=>{S.logo=null;S.logoPreset=null;logoLabel();changed();closeLogoScreen()};
+ const paintPairs=[];
  const cards=items.map(([id,name])=>{const b=document.createElement('button');b.type='button';b.id='l-'+id;b.className='logo-btn';
-  const c=document.createElement('canvas');c.width=240;c.height=180;
-  const g=c.getContext('2d');drawPresetLogoAt(g,id,120,90,.78,S.team);
+  const c=document.createElement('canvas');c.width=180;c.height=135;paintPairs.push([c,id]);
   b.append(c,name);b.setAttribute('aria-pressed',!S.logo&&S.logoPreset===id);
   b.onclick=()=>{S.logo=null;S.logoPreset=id;logoLabel();changed();closeLogoScreen()};return b});
- box.replaceChildren(autoBtn,...cards)}
+ box.replaceChildren(autoBtn,...cards);
+ paintBatch(paintPairs,([c,id])=>drawPresetLogoAt(c.getContext('2d'),id,90,67,.58,S.team),r=>{logoRaf=r},()=>$('logoScreen')&&!$('logoScreen').hidden)}
 function openLogoScreen(){if($('logoScreen')){$('logoScreen').hidden=false;renderLogoCats();renderLogos()}}
-function closeLogoScreen(){if($('logoScreen'))$('logoScreen').hidden=true}
+function closeLogoScreen(){cancelAnimationFrame(logoRaf);if($('logoScreen'))$('logoScreen').hidden=true}
 if($('openLogos'))$('openLogos').onclick=openLogoScreen;
 if($('openLogosForm'))$('openLogosForm').onclick=openLogoScreen;
 if($('closeLogos'))$('closeLogos').onclick=closeLogoScreen;
 if(document.addEventListener)document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('logoScreen')&&!$('logoScreen').hidden)closeLogoScreen();else if($('tplScreen')&&!$('tplScreen').hidden)closeTplScreen()}});
-$('templates').replaceChildren(...TEMPLATES.map(([id,name,color])=>{const b=document.createElement('button');b.type='button';b.id='t-'+id;b.className='tpl';const c=document.createElement('canvas');c.width=234;c.height=256;b.append(c,name);b.onclick=()=>{if(S.template!==id){S.template=id;S.color=color;$('color').value=color;tplLabel();changed()}closeTplScreen()};return b}));
+renderTplCats();renderTemplates(false);
 function changed(){queue();persist()}
 
 /* ---------- form ---------- */
