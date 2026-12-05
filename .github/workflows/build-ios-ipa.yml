@@ -1,0 +1,46 @@
+name: Build Squad Poster iOS IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Bootstrap native iOS/Android files & icons
+        run: |
+          chmod +x scripts/bootstrap.sh
+          bash scripts/bootstrap.sh
+
+      - name: Analyze Dart code
+        run: flutter analyze
+
+      - name: Run Flutter unit and widget tests
+        run: flutter test
+
+      - name: Build unsigned iOS release bundle
+        run: flutter build ios --release --no-codesign
+
+      - name: Package Payload into SquadPoster-unsigned.ipa
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa
+          zip -r SquadPoster-unsigned.ipa Payload
+
+      - name: Upload SquadPoster-unsigned.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SquadPoster-unsigned-ipa
+          path: build/ipa/SquadPoster-unsigned.ipa

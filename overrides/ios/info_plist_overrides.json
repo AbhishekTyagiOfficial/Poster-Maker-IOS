@@ -1,0 +1,6 @@
+{
+  "CFBundleDisplayName": "Squad Poster",
+  "NSPhotoLibraryUsageDescription": "Squad Poster needs photo library access to pick player photos and save posters to your Squad Poster album.",
+  "NSPhotoLibraryAddUsageDescription": "Squad Poster needs permission to save exported posters to your Photos library.",
+  "NSCameraUsageDescription": "Squad Poster needs camera access if you choose to take a player photo directly."
+}
