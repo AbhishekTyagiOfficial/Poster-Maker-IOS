@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gal/gal.dart';
 import 'package:squad_poster_flutter/services/poster_saver.dart';
@@ -188,7 +190,10 @@ void main() {
         hasPerm: true,
         throwOnPut: const GalException(
           type: GalExceptionType.permissionDenied,
-          error: 'denied',
+          platformException: PlatformException(
+            code: 'ACCESS_DENIED',
+            message: 'denied',
+          ),
           stackTrace: StackTrace.empty,
         ),
       );

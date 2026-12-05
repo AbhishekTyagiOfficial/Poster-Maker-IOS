@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,14 +10,13 @@ import 'package:squad_poster_flutter/services/poster_saver.dart';
 import 'package:squad_poster_flutter/services/state_storage.dart';
 
 class _StubGalleryWriter implements GalleryWriter {
-  _StubGalleryWriter({this.result = true});
-  final bool result;
+  const _StubGalleryWriter();
 
   @override
-  Future<bool> hasPermission() async => result;
+  Future<bool> hasPermission() async => true;
 
   @override
-  Future<bool> requestPermission() async => result;
+  Future<bool> requestPermission() async => true;
 
   @override
   Future<void> putImageBytes(
