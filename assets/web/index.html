@@ -91,7 +91,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--o
   <label>Opponent team (optional)<input type="text" id="vs" placeholder="e.g. Royal Kings"></label>
   <label>Captain full photo<span class="pick">Choose full photo<input type="file" id="fullFile" accept="image/*"></span></label>
   <label>Photo background<select id="cut"><option value="">Keep as is</option><option value="1">Remove solid background</option></select></label>
-  <label>Background removal strength<input type="range" id="tol" min="10" max="150" step="2"></label>
+  <label>Background removal strength<input type="range" id="tol" min="10" max="120" step="2"></label>
   <label>Full photo zoom<input type="range" id="fz" min="0.6" max="2" step="0.02"></label>
   <label>Horizontal position<input type="range" id="fx" min="-250" max="250" step="2"></label>
   <label>Vertical position<input type="range" id="fy" min="-300" max="300" step="2"></label>
@@ -860,11 +860,11 @@ function fullCutout(p){const src=p.full||p.photo,im=img(src);if(!im)return null;
  if(heroCache.src===src&&heroCache.key===key)return heroCache.c;
  const w=im.width,h=im.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});if(!g||!g.getImageData)return null;g.drawImage(im,0,0);
  const data=g.getImageData(0,0,w,h),d=data.data;let clear=false;for(let x=0;x<w&&!clear;x+=3)if(d[x*4+3]<200)clear=true;for(let y=0;y<h&&!clear;y+=3)if(d[y*w*4+3]<200||d[(y*w+w-1)*4+3]<200)clear=true;
- if(!clear&&p.cut){const t=((p.tol||40)*1.65)**2,seen=new Uint8Array(w*h),q=new Int32Array(w*h),ref=new Int32Array(w*h);let head=0,tail=0;
-  const far=(a,b)=>(d[a*4]-d[b*4])**2+(d[a*4+1]-d[b*4+1])**2+(d[a*4+2]-d[b*4+2])**2;const corners=[0,w-1,(h-1)*w,h*w-1];
-  const seed=i=>{if(!seen[i]&&corners.some(k=>far(i,k)<t*2.4)){seen[i]=1;ref[i]=i;q[tail++]=i}};
-  for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x)}for(let y=0;y<h;y++){seed(y*w);seed(y*w+w-1)}
-  while(head<tail){const i=q[head++],x=i%w;for(const n of[x?i-1:-1,x<w-1?i+1:-1,i-w,i+w]){if(n<0||n>=w*h||seen[n])continue;if(far(n,ref[i])<t||(far(n,ref[i])<t*1.8&&far(n,i)<t*.25)){seen[n]=1;ref[n]=ref[i];q[tail++]=n}}}
+ if(!clear&&p.cut){const tol=(p.tol||40)**2,seen=new Uint8Array(w*h),q=new Int32Array(w*h),ref=new Int32Array(w*h);let head=0,tail=0;
+  const far=(a,b)=>(d[a*4]-d[b*4])**2+(d[a*4+1]-d[b*4+1])**2+(d[a*4+2]-d[b*4+2])**2;const corners=[0,w-1];
+  const seed=i=>{if(!seen[i]&&corners.some(k=>far(i,k)<tol*1.6)){seen[i]=1;ref[i]=i;q[tail++]=i}};
+  for(let x=0;x<w;x++)seed(x);for(let y=0;y<h*0.78;y++){seed(y*w);seed(y*w+w-1)}
+  while(head<tail){const i=q[head++],x=i%w;for(const n of[x?i-1:-1,x<w-1?i+1:-1,i-w,i+w]){if(n<0||n>=w*h||seen[n])continue;if(far(n,ref[i])<tol){seen[n]=1;ref[n]=ref[i];q[tail++]=n}}}
   for(let i=0;i<w*h;i++){if(seen[i])d[i*4+3]=0;else{const x=i%w;if((x&&seen[i-1])||(x<w-1&&seen[i+1])||(i>=w&&seen[i-w])||(i+w<w*h&&seen[i+w]))d[i*4+3]=140}}
   g.putImageData(data,0,0);clear=true}
  g.globalCompositeOperation='destination-in';
