@@ -91,7 +91,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--o
   <label>Opponent team (optional)<input type="text" id="vs" placeholder="e.g. Royal Kings"></label>
   <label>Captain full photo<span class="pick">Choose full photo<input type="file" id="fullFile" accept="image/*"></span></label>
   <label>Photo background<select id="cut"><option value="">Keep as is</option><option value="1">Remove solid background</option></select></label>
-  <label>Background removal strength<input type="range" id="tol" min="10" max="110" step="2"></label>
+  <label>Background removal strength<input type="range" id="tol" min="10" max="150" step="2"></label>
   <label>Full photo zoom<input type="range" id="fz" min="0.6" max="2" step="0.02"></label>
   <label>Horizontal position<input type="range" id="fx" min="-250" max="250" step="2"></label>
   <label>Vertical position<input type="range" id="fy" min="-300" max="300" step="2"></label>
@@ -856,21 +856,21 @@ function drawNeon(g){let q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'#07
 
 /* ---------- captain hero template ---------- */
 let heroCache={};
-function fullCutout(p){const im=img(p.full);if(!im)return null;const key=`${!!p.cut}|${p.tol||40}`;
- if(heroCache.src===p.full&&heroCache.key===key)return heroCache.c;
- const w=im.width,h=im.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
+function fullCutout(p){const src=p.full||p.photo,im=img(src);if(!im)return null;const key=`${src}|${!!p.cut}|${p.tol||40}`;
+ if(heroCache.src===src&&heroCache.key===key)return heroCache.c;
+ const w=im.width,h=im.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});if(!g||!g.getImageData)return null;g.drawImage(im,0,0);
  const data=g.getImageData(0,0,w,h),d=data.data;let clear=false;for(let x=0;x<w&&!clear;x+=3)if(d[x*4+3]<200)clear=true;for(let y=0;y<h&&!clear;y+=3)if(d[y*w*4+3]<200||d[(y*w+w-1)*4+3]<200)clear=true;
- if(!clear&&p.cut){const tol=(p.tol||40)**2,seen=new Uint8Array(w*h),q=new Int32Array(w*h),ref=new Int32Array(w*h);let head=0,tail=0;
-  const far=(a,b)=>(d[a*4]-d[b*4])**2+(d[a*4+1]-d[b*4+1])**2+(d[a*4+2]-d[b*4+2])**2;const corners=[0,w-1];
-  const seed=i=>{if(!seen[i]&&corners.some(k=>far(i,k)<tol*2.2)){seen[i]=1;ref[i]=i;q[tail++]=i}};
-  for(let x=0;x<w;x++)seed(x);for(let y=0;y<h;y++){seed(y*w);seed(y*w+w-1)}
-  while(head<tail){const i=q[head++],x=i%w;for(const n of[x?i-1:-1,x<w-1?i+1:-1,i-w,i+w]){if(n<0||n>=w*h||seen[n])continue;if(far(n,ref[i])<tol){seen[n]=1;ref[n]=ref[i];q[tail++]=n}}}
-  for(let i=0;i<w*h;i++){if(seen[i])d[i*4+3]=0;else{const x=i%w;if((x&&seen[i-1])||(x<w-1&&seen[i+1])||seen[i-w]||seen[i+w])d[i*4+3]=150}}
+ if(!clear&&p.cut){const t=((p.tol||40)*1.65)**2,seen=new Uint8Array(w*h),q=new Int32Array(w*h),ref=new Int32Array(w*h);let head=0,tail=0;
+  const far=(a,b)=>(d[a*4]-d[b*4])**2+(d[a*4+1]-d[b*4+1])**2+(d[a*4+2]-d[b*4+2])**2;const corners=[0,w-1,(h-1)*w,h*w-1];
+  const seed=i=>{if(!seen[i]&&corners.some(k=>far(i,k)<t*2.4)){seen[i]=1;ref[i]=i;q[tail++]=i}};
+  for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x)}for(let y=0;y<h;y++){seed(y*w);seed(y*w+w-1)}
+  while(head<tail){const i=q[head++],x=i%w;for(const n of[x?i-1:-1,x<w-1?i+1:-1,i-w,i+w]){if(n<0||n>=w*h||seen[n])continue;if(far(n,ref[i])<t||(far(n,ref[i])<t*1.8&&far(n,i)<t*.25)){seen[n]=1;ref[n]=ref[i];q[tail++]=n}}}
+  for(let i=0;i<w*h;i++){if(seen[i])d[i*4+3]=0;else{const x=i%w;if((x&&seen[i-1])||(x<w-1&&seen[i+1])||(i>=w&&seen[i-w])||(i+w<w*h&&seen[i+w]))d[i*4+3]=140}}
   g.putImageData(data,0,0);clear=true}
  g.globalCompositeOperation='destination-in';
  const fade=(x0,y0,x1,y1,stops)=>{const l=g.createLinearGradient(x0,y0,x1,y1);stops.forEach(([o,a])=>l.addColorStop(o,`rgba(0,0,0,${a})`));g.fillStyle=l;g.fillRect(0,0,w,h)};
- if(!clear){fade(0,0,w,0,[[0,0],[.16,1],[.84,1],[1,0]]);fade(0,0,0,h,[[0,0],[.12,1],[.88,1],[1,0]])}else fade(0,0,0,h,[[0,1],[.95,1],[1,0]]);
- heroCache={src:p.full,key,c};return c}
+ if(!clear){fade(0,0,w,0,[[0,0],[.16,1],[.84,1],[1,0]]);fade(0,0,0,h,[[0,0],[.12,1],[.88,1],[1,0]])}else fade(0,0,0,h,[[0,1],[.92,1],[1,0]]);
+ heroCache={src,key,c};return c}
 function flatHex(g,cx,cy,w,h){poly(g,[[cx,cy-h/2],[cx+w/2,cy-h/4],[cx+w/2,cy+h/4],[cx,cy+h/2],[cx-w/2,cy+h/4],[cx-w/2,cy-h/4]])}
 function drawHero(g){const r=rng(131);let q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'#0a1226');q.addColorStop(.25,'#122552');q.addColorStop(.5,C[1]);q.addColorStop(1,'#04102e');g.fillStyle=q;g.fillRect(0,0,W,H);
  for(let t=0;t<6;t++){const y=640+t*95;g.fillStyle=t%2?'#03103555':'#ffffff0d';g.beginPath();g.moveTo(0,y-60);g.quadraticCurveTo(585,y+60,W,y-60);g.lineTo(W,y-10);g.quadraticCurveTo(585,y+110,0,y-10);g.fill();
@@ -1317,7 +1317,7 @@ function capForm(){for(const[id,none]of[['cap',false],['vc',true],['wk',true]]){
 for(const id of['cap','vc','wk'])$(id).onchange=e=>{S[id]=+e.target.value;capForm();changed()};
 $('vs').oninput=e=>{S.vs=e.target.value;changed()};
 $('cut').onchange=e=>{capPlayer().cut=!!e.target.value;changed()};
-for(const id of['tol','fz','fx','fy'])$(id).oninput=e=>{capPlayer()[id]=+e.target.value;changed()};
+for(const id of['tol','fz','fx','fy'])$(id).oninput=e=>{const p=capPlayer();p[id]=+e.target.value;if(id==='tol'&&!p.cut){p.cut=true;$('cut').value='1'}changed()};
 $('fullFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const p=capPlayer();try{p.full=await readPhoto(f,1300);p.fz=1;p.fx=0;p.fy=0;capForm();if(S.template!=='hero'){S.template='hero';S.color='blue';$('color').value='blue';tplLabel()}changed();say(`${p.name}'s full photo updated.`)}catch(x){say('Could not open this photo. Please choose a JPG or PNG image.')}e.target.value=''};
 $('fullReset').onclick=()=>{capPlayer().full=null;capForm();changed()};
 $('logoFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{S.logo=await readPhoto(f,800);S.logoPreset=null;logoLabel();changed();say('Custom logo updated.')}catch(x){say('Could not open this logo. Please choose a JPG or PNG image.')}e.target.value=''};
