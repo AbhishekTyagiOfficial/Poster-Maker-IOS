@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style>
+<html lang="hi-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}</style>
 <title>Squad Poster Maker</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -119,9 +119,16 @@ const cv=$('poster'),ctx=cv.getContext('2d');
 const W=1170,H=1280;
 
 /* ---------- storage ---------- */
+const __bridgePending={};let __bridgeSeq=0;
+window.__flutterBridgeResolve=(id,val)=>{const p=__bridgePending[id];if(!p)return;clearTimeout(p.t);delete __bridgePending[id];p.res(val)};
+function __flutterCall(ch,payload,ms=30000,fallback='error'){return new Promise(res=>{const id='b'+(++__bridgeSeq);const t=ms>0?setTimeout(()=>{delete __bridgePending[id];res(fallback)},ms):0;__bridgePending[id]={res,t};try{ch.postMessage(JSON.stringify({id,...payload}))}catch(e){clearTimeout(t);delete __bridgePending[id];res(fallback)}})}
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('squadposter',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-async function load(){try{const db=await idb();return await new Promise(res=>{const q=db.transaction('s').objectStore('s').get('state');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}}
-let saveT;function persist(){clearTimeout(saveT);saveT=setTimeout(async()=>{try{const db=await idb();db.transaction('s','readwrite').objectStore('s').put(S,'state')}catch(e){}},400)}
+async function load(){
+ if(window.FlutterStorage){try{const raw=await __flutterCall(window.FlutterStorage,{action:'load'},10000,null);if(raw){const parsed=JSON.parse(raw);if(parsed&&typeof parsed==='object')return parsed}}catch(e){}}
+ try{const db=await idb();return await new Promise(res=>{const q=db.transaction('s').objectStore('s').get('state');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}}
+let saveT;function persist(){clearTimeout(saveT);saveT=setTimeout(async()=>{
+ if(window.FlutterStorage){try{await __flutterCall(window.FlutterStorage,{action:'save',payload:JSON.stringify(S)},15000,'error')}catch(e){}}
+ try{const db=await idb();db.transaction('s','readwrite').objectStore('s').put(S,'state')}catch(e){}},400)}
 
 /* ---------- images ---------- */
 const cache={};
@@ -394,7 +401,12 @@ const dl=window.claude&&window.claude.use?window.claude.use('downloads').catch((
 async function download(ext){try{say('Poster ban raha hai...');
  const out=document.createElement('canvas');out.width=W*2;out.height=H*2;const g=out.getContext('2d');g.scale(2,2);draw(g);
  const blob=await new Promise(res=>out.toBlob(res,ext==='png'?'image/png':'image/jpeg',.92));
+ if(!blob)throw new Error('blob');
  const filename=(S.team.replace(/[^\p{L}\p{N}]+/gu,'_').replace(/^_|_$/g,'')||'Team')+'_Squad.'+ext;
+ if(window.FlutterSaver){const url=await new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>rej(new Error('read'));f.readAsDataURL(blob)});
+  const mimeType=blob.type||(ext==='png'?'image/png':'image/jpeg');
+  const r=await __flutterCall(window.FlutterSaver,{base64:String(url).split(',')[1]||'',filename,mimeType},0,'error');
+  say(r==='ok'?`Poster Photos mein save ho gaya (Squad Poster): ${filename}`:r==='shared'?'Share sheet khul gaya — wahan se Save Image ya share kar sakte ho.':r==='permission'?'Photos permission Allow karo, phir download dubara dabao.':'Poster save nahi ho paya. Dobara try karo.');return}
  if(window.AndroidSaver){const url=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(blob)});
   const r=window.AndroidSaver.save(url.split(',')[1],filename,blob.type);
   say(r==='ok'?`Poster Gallery mein save ho gaya (Pictures/Squad Poster): ${filename}`:r==='permission'?'Storage permission Allow karo, phir download dobara dabao.':'Poster save nahi ho paya. Dobara try karo.');return}
@@ -405,7 +417,7 @@ if(dl)dl.then(d=>{if(!d)return;const b=$('saveApp');b.hidden=false;b.onclick=asy
  await d.save({filename:'Squad Poster Maker.html',data:await res.blob()});say('App save ho gayi. Downloads folder se file Chrome mein kholo.')}catch(e){say(e&&e.code==='declined'?'Save cancel hua.':'App save nahi ho payi. Dobara try karo.')}}});
 $('png').onclick=()=>download('png');$('jpg').onclick=()=>download('jpg');
 
-(async()=>{const saved=await load();if(saved&&saved.players)S=Object.assign(defaults(),saved);buildForm();queue();
+(async()=>{const saved=await load();if(saved&&Array.isArray(saved.players)&&saved.players.length)S=Object.assign(defaults(),saved);buildForm();queue();
  try{await Promise.all(['400 40px PA','400 40px PK','400 40px PM','400 20px PO','600 20px PO'].map(f=>document.fonts.load(f)))}catch(e){}
  bgKey=null;queue()})();
 </script>
