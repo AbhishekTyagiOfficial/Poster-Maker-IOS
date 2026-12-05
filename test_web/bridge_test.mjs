@@ -13,8 +13,12 @@ assert.match(
   /<meta\s+name="viewport"\s+content="[^"]*viewport-fit=cover[^"]*"/i,
   'viewport meta tag must include viewport-fit=cover',
 );
-for (const tplId of ["'stadium'", "'gold'", "'sheet'", "'neon'", "'hero'"]) {
-  assert.ok(html.includes(tplId), `Missing template ${tplId}`);
+const EXPECTED_TEMPLATES = [
+  'stadium','gold','sheet','neon','hero',
+  'broadcast','fire','retro','comic','turf','cyber','sunset','frost','tricolor','luxury','split','trophy',
+];
+for (const tplId of EXPECTED_TEMPLATES) {
+  assert.ok(html.includes(`'${tplId}'`), `Missing template ${tplId}`);
 }
 assert.equal(
   (html.match(/@font-face/g) || []).length,
@@ -237,7 +241,17 @@ function createMockRuntime({ flutterStorage, flutterSaver, idbStore = new Map() 
   vm.createContext(sandbox);
   vm.runInContext(scriptSource, sandbox);
   sandbox.evalSetTeam = (name) => vm.runInContext(`S.team = ${JSON.stringify(name)};`, sandbox);
+  sandbox.evalDrawTemplate = (tpl) => vm.runInContext(`S.template = ${JSON.stringify(tpl)}; draw(ctx);`, sandbox);
   return { sandbox, statusEl };
+}
+
+// 1b. Render all 17 templates without throwing
+{
+  const { sandbox } = createMockRuntime({});
+  for (const tplId of EXPECTED_TEMPLATES) {
+    sandbox.evalDrawTemplate(tplId);
+  }
+  await new Promise((r) => setTimeout(r, 40));
 }
 
 // 2. Test FlutterStorage load/save and null/corrupt handling
