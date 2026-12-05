@@ -43,29 +43,30 @@ plist_data.update(overrides)
 with plist_path.open("wb") as f:
     plistlib.dump(plist_data, f)
 
-# 2. Enforce iOS deployment target 13.0 in Podfile and Xcode project
+# 2. Enforce iOS deployment target 13.0 in Podfile (when CocoaPods is used) and Xcode project
 podfile = root / "ios" / "Podfile"
-if not podfile.exists():
-    raise RuntimeError("ios/Podfile missing after flutter pub get")
-pod_txt = podfile.read_text(encoding="utf-8")
-pod_txt, pod_subs = re.subn(
-    r"^#?\s*platform\s*:ios,\s*'[^']+'",
-    "platform :ios, '13.0'",
-    pod_txt,
-    flags=re.MULTILINE,
-)
-if pod_subs == 0 and "platform :ios, '13.0'" not in pod_txt:
-    pod_txt = "platform :ios, '13.0'\n" + pod_txt
-podfile.write_text(pod_txt, encoding="utf-8")
-if "platform :ios, '13.0'" not in pod_txt:
-    raise RuntimeError("Failed to set iOS 13.0 in Podfile")
+if podfile.exists():
+    pod_txt = podfile.read_text(encoding="utf-8")
+    pod_txt, pod_subs = re.subn(
+        r"^#?\s*platform\s*:ios,\s*'[^']+'",
+        "platform :ios, '13.0'",
+        pod_txt,
+        flags=re.MULTILINE,
+    )
+    if pod_subs == 0 and "platform :ios, '13.0'" not in pod_txt:
+        pod_txt = "platform :ios, '13.0'\n" + pod_txt
+    podfile.write_text(pod_txt, encoding="utf-8")
+    if "platform :ios, '13.0'" not in pod_txt:
+        raise RuntimeError("Failed to set iOS 13.0 in Podfile")
+else:
+    print("Info: ios/Podfile not present (Swift Package Manager active); skipping Podfile patch.")
 
 pbxproj = root / "ios" / "Runner.xcodeproj" / "project.pbxproj"
 if not pbxproj.exists():
     raise RuntimeError("ios/Runner.xcodeproj/project.pbxproj missing")
 pbx_txt = pbxproj.read_text(encoding="utf-8")
 pbx_txt = re.sub(
-    r"IPHONEOS_DEPLOYMENT_TARGET\s*=\s*[0-9]+\.[0-9]+;",
+    r"IPHONEOS_DEPLOYMENT_TARGET\s*=\s*[0-9]+(?:\.[0-9]+)?;",
     "IPHONEOS_DEPLOYMENT_TARGET = 13.0;",
     pbx_txt,
 )
@@ -73,11 +74,13 @@ pbx_txt = re.sub(
     r"PRODUCT_BUNDLE_IDENTIFIER\s*=\s*com\.elitestrikers\.squadPosterFlutter\.RunnerTests;",
     "PRODUCT_BUNDLE_IDENTIFIER = com.elitestrikers.squadposter.RunnerTests;",
     pbx_txt,
+    flags=re.IGNORECASE,
 )
 pbx_txt = re.sub(
     r"PRODUCT_BUNDLE_IDENTIFIER\s*=\s*com\.elitestrikers\.squadPosterFlutter;",
     "PRODUCT_BUNDLE_IDENTIFIER = com.elitestrikers.squadposter;",
     pbx_txt,
+    flags=re.IGNORECASE,
 )
 pbxproj.write_text(pbx_txt, encoding="utf-8")
 if "IPHONEOS_DEPLOYMENT_TARGET = 13.0;" not in pbx_txt:
