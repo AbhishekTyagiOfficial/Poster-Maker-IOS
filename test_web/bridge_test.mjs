@@ -25,8 +25,15 @@ assert.equal(
   5,
   'Expected all 5 embedded @font-face rules',
 );
-assert.ok(html.includes('Poster download karo'), 'Missing primary PNG export button');
-assert.ok(html.includes('JPG (chhoti file)'), 'Missing JPG export button');
+assert.match(html, /<html lang="en">/i, 'html lang should be en');
+assert.ok(html.includes('id="openTemplates"'), 'Missing openTemplates button');
+assert.ok(html.includes('id="tplScreen"'), 'Missing dedicated tplScreen view');
+assert.ok(html.includes('id="closeTemplates"'), 'Missing closeTemplates button');
+assert.ok(html.includes('Download Poster (PNG)'), 'Missing primary PNG export button');
+assert.ok(html.includes('JPG (Smaller)'), 'Missing JPG export button');
+for (const hinglish of ['Template chuno', 'Poster download karo', 'Sab player photos hatao', 'Pakka? Dobara dabao', 'Aur bench:']) {
+  assert.ok(!html.includes(hinglish), `Found leftover Hinglish string: ${hinglish}`);
+}
 
 // Extract inline <script> block from HTML
 const scriptStart = html.indexOf('<script>');
@@ -111,6 +118,10 @@ function createMockRuntime({ flutterStorage, flutterSaver, idbStore = new Map() 
   for (const id of [
     'poster',
     'templates',
+    'tplScreen',
+    'openTemplates',
+    'closeTemplates',
+    'currentTplName',
     'players',
     'bench',
     'cap',
@@ -303,9 +314,9 @@ function createMockRuntime({ flutterStorage, flutterSaver, idbStore = new Map() 
 // 4. Test FlutterSaver status responses for ok / shared / permission / error
 for (const [statusCode, expectedText] of [
   ['ok', 'Squad Poster'],
-  ['shared', 'Share sheet'],
+  ['shared', 'Share sheet opened'],
   ['permission', 'Photos permission'],
-  ['error', 'save nahi ho paya'],
+  ['error', 'Could not save poster'],
 ]) {
   const saverCalls = [];
   const { sandbox, statusEl } = createMockRuntime({
