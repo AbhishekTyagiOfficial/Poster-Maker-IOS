@@ -31,6 +31,10 @@ assert.ok(html.includes('id="tplScreen"'), 'Missing dedicated tplScreen view');
 assert.ok(html.includes('id="closeTemplates"'), 'Missing closeTemplates button');
 assert.ok(html.includes('Download Poster (PNG)'), 'Missing primary PNG export button');
 assert.ok(html.includes('JPG (Smaller)'), 'Missing JPG export button');
+assert.ok(html.includes('id="openLogos"'), 'Missing openLogos button');
+assert.ok(html.includes('id="logoScreen"'), 'Missing logoScreen gallery dialog');
+assert.ok(html.includes('id="closeLogos"'), 'Missing closeLogos button');
+assert.ok(html.includes('id="logos"'), 'Missing #logos grid');
 for (const hinglish of ['Template chuno', 'Poster download karo', 'Sab player photos hatao', 'Pakka? Dobara dabao', 'Aur bench:']) {
   assert.ok(!html.includes(hinglish), `Found leftover Hinglish string: ${hinglish}`);
 }
@@ -61,6 +65,7 @@ function createMockRuntime({ flutterStorage, flutterSaver, idbStore = new Map() 
     arc() {},
     arcTo() {},
     ellipse() {},
+    bezierCurveTo() {},
     quadraticCurveTo() {},
     fill() {},
     stroke() {},
@@ -125,6 +130,13 @@ function createMockRuntime({ flutterStorage, flutterSaver, idbStore = new Map() 
     'closeTemplates',
     'currentTplName',
     'headerSquadNote',
+    'logos',
+    'logoScreen',
+    'openLogos',
+    'closeLogos',
+    'logoCats',
+    'currentLogoName',
+    'openLogosForm',
     'players',
     'bench',
     'cap',
@@ -263,6 +275,19 @@ function createMockRuntime({ flutterStorage, flutterSaver, idbStore = new Map() 
 {
   const { sandbox, elements } = createMockRuntime({});
   await new Promise((r) => setTimeout(r, 40));
+  const logoCount = vm.runInContext('LOGOS.length', sandbox);
+  assert.equal(logoCount, 60, `Expected 60 built-in logos, got ${logoCount}`);
+  vm.runInContext(`for (const l of LOGOS) { S.logoPreset = l[0]; draw(ctx); } S.logoPreset = null;`, sandbox);
+  sandbox.openLogoScreen();
+  assert.equal(elements.get('logoScreen').hidden, false);
+  assert.equal(elements.get('logos').children.length, 61);
+  elements.get('logoCats').children[2].onclick();
+  assert.equal(elements.get('logos').children.length, 16);
+  elements.get('logos').children[1].onclick();
+  assert.equal(elements.get('logoScreen').hidden, true);
+  assert.equal(elements.get('currentLogoName').textContent, 'Crossed Bats');
+  elements.get('logoReset').onclick();
+  assert.equal(elements.get('currentLogoName').textContent, 'Auto / Default');
   assert.equal(elements.get('headerSquadNote').textContent, 'Preloaded with your Elite Strikers squad details.');
   elements.get('team').listeners.input({ target: { value: 'Mumbai Champs' } });
   assert.equal(elements.get('headerSquadNote').textContent, 'Preloaded with your Mumbai Champs squad details.');
