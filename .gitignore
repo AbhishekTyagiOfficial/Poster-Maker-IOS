@@ -1,0 +1,22 @@
+# Flutter / Dart build & tooling artifacts
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Generated native scaffolding (bootstrapped by scripts/bootstrap.sh on macOS/CI)
+/ios/
+/android/
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Superpowers scratch ledger
+.superpowers/
