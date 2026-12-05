@@ -64,7 +64,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--o
 </style>
 </head><body>
 <div class="wrap">
-<header><h1>Squad Poster Maker</h1><p>Choose a template, fill in match details, add player photos, and download your poster. Preloaded with your Elite Strikers squad details.</p></header>
+<header><h1>Squad Poster Maker</h1><p>Choose a template, fill in match details, add player photos, and download your poster. <span id="headerSquadNote">Preloaded with your Elite Strikers squad details.</span></p></header>
 <div class="cols">
 <div class="form">
  <details open><summary>Match details</summary><div class="body">
@@ -582,6 +582,7 @@ function drawStadium(g){g.drawImage(background(),0,0,W,H);
 let raf;function queue(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>draw(ctx));clearTimeout(thumbT);if($('tplScreen')&&!$('tplScreen').hidden)thumbT=setTimeout(thumbs,350)}
 let thumbT;
 function tplLabel(){const t=TEMPLATES.find(([id])=>id===S.template);if($('currentTplName'))$('currentTplName').textContent=t?t[1]:S.template}
+function syncHeaderTeam(){const n=$('headerSquadNote');if(!n)return;const tm=(S.team||'').trim();n.textContent=tm?`Preloaded with your ${tm} squad details.`:'Preloaded with your squad details.'}
 function thumbs(){const keep=[S.template,S.color];for(const[id,,color]of TEMPLATES){const b=$('t-'+id),g=b.querySelector('canvas').getContext('2d');S.template=id;S.color=id===keep[0]?keep[1]:color;g.setTransform(234/W,0,0,256/H,0,0);draw(g);b.setAttribute('aria-pressed',id===keep[0])}[S.template,S.color]=keep;C=THEMES[S.color]||THEMES.blue}
 function openTplScreen(){if($('tplScreen')){$('tplScreen').hidden=false;thumbs()}}
 function closeTplScreen(){if($('tplScreen'))$('tplScreen').hidden=true}
@@ -593,9 +594,9 @@ function changed(){queue();persist()}
 
 /* ---------- form ---------- */
 const FIELDS=['day','date','depart','start','ground','city','ball','team','tagline','title','l1','l2','r1','r2','color'];
-FIELDS.forEach(f=>$(f).addEventListener('input',e=>{S[f]=e.target.value;changed()}));
+FIELDS.forEach(f=>$(f).addEventListener('input',e=>{S[f]=e.target.value;if(f==='team')syncHeaderTeam();changed()}));
 function el(tag,props={},...kids){const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n}
-function buildForm(){FIELDS.forEach(f=>$(f).value=S[f]);tplLabel();
+function buildForm(){FIELDS.forEach(f=>$(f).value=S[f]);tplLabel();syncHeaderTeam();
  $('players').replaceChildren(...S.players.map((p,i)=>{
   const th=el('img',{className:'thumb',alt:''});const setTh=()=>{if(p.photo){th.src=ASSETS[p.photo]||p.photo}else th.removeAttribute('src')};setTh();
   const name=el('input',{type:'text',id:'name'+i,value:p.name,maxLength:24});name.oninput=()=>{p.name=name.value;capForm();changed()};

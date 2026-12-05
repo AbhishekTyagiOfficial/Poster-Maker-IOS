@@ -97,7 +97,9 @@ function createMockRuntime({ flutterStorage, flutterSaver, idbStore = new Map() 
       removeAttribute(k) {
         delete this.attributes[k];
       },
-      addEventListener() {},
+      addEventListener(ev, fn) {
+        (this.listeners ||= {})[ev] = fn;
+      },
       append(...kids) {
         this.children.push(...kids);
       },
@@ -122,6 +124,7 @@ function createMockRuntime({ flutterStorage, flutterSaver, idbStore = new Map() 
     'openTemplates',
     'closeTemplates',
     'currentTplName',
+    'headerSquadNote',
     'players',
     'bench',
     'cap',
@@ -253,12 +256,18 @@ function createMockRuntime({ flutterStorage, flutterSaver, idbStore = new Map() 
   vm.runInContext(scriptSource, sandbox);
   sandbox.evalSetTeam = (name) => vm.runInContext(`S.team = ${JSON.stringify(name)};`, sandbox);
   sandbox.evalDrawTemplate = (tpl) => vm.runInContext(`S.template = ${JSON.stringify(tpl)}; draw(ctx);`, sandbox);
-  return { sandbox, statusEl };
+  return { sandbox, statusEl, elements };
 }
 
-// 1b. Render all 17 templates without throwing
+// 1b. Render all 17 templates without throwing & verify dynamic header team name
 {
-  const { sandbox } = createMockRuntime({});
+  const { sandbox, elements } = createMockRuntime({});
+  await new Promise((r) => setTimeout(r, 40));
+  assert.equal(elements.get('headerSquadNote').textContent, 'Preloaded with your Elite Strikers squad details.');
+  elements.get('team').listeners.input({ target: { value: 'Mumbai Champs' } });
+  assert.equal(elements.get('headerSquadNote').textContent, 'Preloaded with your Mumbai Champs squad details.');
+  elements.get('team').listeners.input({ target: { value: '' } });
+  assert.equal(elements.get('headerSquadNote').textContent, 'Preloaded with your squad details.');
   for (const tplId of EXPECTED_TEMPLATES) {
     sandbox.evalDrawTemplate(tplId);
   }
