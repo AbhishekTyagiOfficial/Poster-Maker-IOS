@@ -87,9 +87,16 @@ class PosterSaver {
   final ShareSheetLauncher _share;
 
   static String _sanitizeFilename(String filename) {
-    final cleaned = filename.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+    var cleaned = filename.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
     if (cleaned.isEmpty || RegExp(r'^\.+$').hasMatch(cleaned)) {
       return 'Squad_Poster.png';
+    }
+    cleaned = cleaned.replaceAllMapped(
+      RegExp(r'\.{2,}'),
+      (m) => '_' * m.group(0)!.length,
+    );
+    if (cleaned.startsWith('.')) {
+      cleaned = '_${cleaned.substring(1)}';
     }
     return cleaned;
   }
