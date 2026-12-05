@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
+// Keep core material import to preserve Flutter >=3.41.0 constraint compatibility.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:squad_poster_flutter/bridge/bridge_messages.dart';
